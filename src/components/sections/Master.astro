@@ -1,0 +1,43 @@
+---
+import Photo from '../ui/Photo.astro';
+import ArrowButton from '../ui/ArrowButton.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Signature from '../ui/Signature.astro';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { business, master } from '../../data/barberData';
+import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
+
+const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
+---
+
+<section id="maestro" class="overflow-x-clip bg-mist pt-24 text-ink">
+  <div class="wrap">
+    <div class="grid items-end gap-12 lg:grid-cols-2 lg:gap-8">
+      <div class="lg:pb-24">
+        <SectionHeading eyebrow={master.eyebrow} title={master.title} tone="dark" />
+        <p class="mt-6 max-w-lg text-base text-muted">{master.body}</p>
+        <ul class="mt-8 space-y-4">
+          {master.points.map((p) => (
+            <li class="flex items-start gap-3 text-sm">
+              <ArrowUpRight size={16} class="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{p}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-10">
+          <ArrowButton href={book} label="Reservar con el maestro" tone="dark" external />
+        </div>
+      </div>
+
+      <div class="relative flex flex-col items-center lg:block">
+        <Signature class="absolute right-0 top-0 z-10 w-[180px] text-ink lg:w-[280px]" />
+        <Photo photo={master.photo} widths={[420, 640, 1040]} sizes="(min-width: 1024px) 520px, 420px"
+          class="mx-auto block h-auto w-full max-w-[420px] lg:ml-auto lg:mr-0 lg:max-w-[520px]" />
+        <figure class="relative z-20 -mt-10 w-full max-w-[280px] bg-ink p-8 text-white lg:absolute lg:bottom-12 lg:left-0 lg:mt-0">
+          <blockquote class="text-base leading-snug">{master.quote}</blockquote>
+          <figcaption class="mt-4 text-xs text-muted-dark">{master.name}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>

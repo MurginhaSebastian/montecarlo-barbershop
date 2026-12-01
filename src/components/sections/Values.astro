@@ -1,0 +1,19 @@
+---
+import Photo from '../ui/Photo.astro';
+import { values } from '../../data/barberData';
+---
+
+<section id="valores" class="bg-ink">
+  <h2 class="sr-only">Lo que nos distingue</h2>
+  <div class="grid md:grid-cols-3">
+    {values.map((v) => (
+      <div class="group relative aspect-[16/9] overflow-hidden bg-ink md:aspect-[5/3]">
+        <Photo photo={v.photo} widths={[480, 768, 1024]} sizes="(min-width: 768px) 33vw, 100vw"
+          class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+        <div class="absolute inset-0 flex items-center justify-center bg-black/45 px-4">
+          <h3 class="text-center text-[1.75rem] leading-tight text-white lg:text-4xl">{v.title}</h3>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

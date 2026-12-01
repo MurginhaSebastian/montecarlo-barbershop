@@ -1,0 +1,11 @@
+---
+// Firma provisional como trazo (no relleno): se puede sustituir por la del maestro.
+const { class: className, ...rest } = Astro.props;
+---
+
+<svg data-signature viewBox="0 0 400 160" aria-hidden="true" class:list={['h-auto overflow-visible', className]} {...rest}>
+  <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    d="M24 118 C34 70 44 34 54 30 C62 28 58 78 66 96 C72 62 84 52 92 70 C98 84 94 104 104 100 C116 94 112 66 124 66 C134 66 128 96 140 94 C152 92 150 70 160 72 C170 74 164 98 176 96 C190 94 192 64 204 64 C214 64 208 94 222 96 C238 98 244 62 258 58 C268 56 262 88 276 92 C292 96 300 70 314 68 C326 66 322 96 336 98 C350 100 358 80 372 74" />
+  <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    d="M18 132 C90 150 200 146 300 124 C330 117 352 112 380 104" />
+</svg>
