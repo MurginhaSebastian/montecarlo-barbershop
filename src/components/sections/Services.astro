@@ -1,0 +1,35 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import SectionHeading from '../ui/SectionHeading.astro';
+import ServiceIcon from '../ui/ServiceIcon.astro';
+import { services, business } from '../../data/barberData';
+import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
+import { formatPrice } from '../../lib/format';
+---
+
+<section id="servicios" class="bg-ink py-24 text-white lg:py-32">
+  <div class="wrap">
+    <SectionHeading eyebrow="Carta de servicios" title="Servicios y precios." tone="light" />
+    <div data-reveal-group class="mt-14 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+      {services.map((s) => (
+        <article data-reveal class="flex flex-col items-start">
+          <ServiceIcon icon={s.icon} />
+          <h3 class="mt-6 text-lg">{s.name}</h3>
+          <p class="mt-3 text-sm leading-relaxed text-muted-dark">{s.description}</p>
+          <p class="mt-4 font-display text-lg font-bold tracking-[-0.01em]">{formatPrice(s.price)}</p>
+          <a
+            href={buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name, s))}
+            data-service-booking={s.id}
+            aria-label={`Reservar ${s.name} por WhatsApp`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group mt-2 inline-flex min-h-11 items-center gap-2 bg-gradient-to-r from-current to-current bg-[length:0%_1px] bg-[position:0_85%] bg-no-repeat text-xs font-bold uppercase tracking-[0.15em] transition-[background-size] duration-300 hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px]"
+          >
+            Reservar
+            <ArrowUpRight size={16} aria-hidden="true" class="transition-transform duration-300 group-hover:rotate-45" />
+          </a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

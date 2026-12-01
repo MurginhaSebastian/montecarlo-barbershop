@@ -1,0 +1,18 @@
+---
+import Scissors from '@lucide/astro/icons/scissors';
+import Brush from '@lucide/astro/icons/brush';
+import Flame from '@lucide/astro/icons/flame';
+import PenTool from '@lucide/astro/icons/pen-tool';
+import Sparkles from '@lucide/astro/icons/sparkles';
+import ShowerHead from '@lucide/astro/icons/shower-head';
+import Baby from '@lucide/astro/icons/baby';
+import Crown from '@lucide/astro/icons/crown';
+import type { ServiceIcon } from '../../domain/barbershop';
+
+interface Props { icon: ServiceIcon; class?: string }
+const { icon, class: className } = Astro.props;
+const map = { scissors: Scissors, beard: Brush, towel: Flame, mustache: PenTool, face: Sparkles, wash: ShowerHead, kid: Baby, combo: Crown };
+const Icon = map[icon];
+---
+
+<Icon size={32} stroke-width={1.25} aria-hidden="true" class={className} />
