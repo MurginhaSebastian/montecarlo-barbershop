@@ -4,7 +4,7 @@ import { buildWhatsAppUrl, bookingMessage } from '../src/lib/whatsapp';
 
 test('la portada muestra el nombre y reserva por WhatsApp', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText(/montecarlo\s*barbershop/i);
+  await expect(page.locator('h1')).toHaveText(/montecarlo\s+barbershop/i);
   const cta = page.locator('#inicio').getByRole('link', { name: /reservar cita/i });
   expect(await cta.getAttribute('href')).toBe(buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name)));
   await expect(cta).toHaveAttribute('target', '_blank');

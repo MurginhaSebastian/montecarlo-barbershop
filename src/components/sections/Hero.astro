@@ -16,9 +16,9 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
     <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/70"></div>
   </div>
 
-  <div class="wrap relative z-10 flex flex-col items-center pb-28 pt-[calc(var(--header-h)+32px)] text-center">
+  <div class="wrap relative z-10 w-full min-w-0 flex flex-col items-center pb-28 pt-[calc(var(--header-h)+32px)] text-center">
     <p data-hero-fade class="text-xs uppercase tracking-[0.2em]">{hero.eyebrow}</p>
-    <h1 class="mt-5 w-full text-[clamp(2.25rem,10.5vw,7.5rem)] leading-[0.95]">
+    <h1 class="mt-5 w-full text-[clamp(2rem,10.5vw,7.5rem)] leading-[0.95]">
       {hero.titleLines.map((line, i) => (
         <>{i > 0 && ' '}<span class="block overflow-hidden"><span data-hero-line class="block">{line}</span></span></>
       ))}
@@ -33,7 +33,7 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
     <a href={waMeBase(business.whatsapp)} target="_blank" rel="noopener noreferrer"
        class="flex min-h-11 items-center gap-2 text-sm font-medium">
       <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-current" aria-hidden="true"><path d={siWhatsapp.path} /></svg>
-      {formatPhone(business.whatsapp)}
+      <span class="sr-only">WhatsApp: </span>{formatPhone(business.whatsapp)}
     </a>
   </div>
   <div data-hero-fade class="absolute bottom-0 right-3 z-10 hidden h-16 items-center sm:flex lg:right-5">
@@ -41,7 +41,7 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
   </div>
 
   <div data-hero-fade class="absolute bottom-0 left-1/2 z-10 -translate-x-1/2">
-    <a href="#nosotros" aria-label="Bajar a la presentación"
+    <a href="#nosotros" aria-label="Scroll: bajar a la presentación"
        class="flex h-[72px] w-36 items-center justify-center rounded-t-full bg-ink pt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white">SCROLL</a>
   </div>
 </section>

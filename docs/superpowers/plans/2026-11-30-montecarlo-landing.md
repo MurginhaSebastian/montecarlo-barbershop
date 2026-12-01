@@ -930,15 +930,15 @@ Modify `src/pages/index.astro`. Test: `e2e/services.spec.ts`.
   - **Rama `(prefers-reduced-motion: no-preference)`:**
     - **Hero.** Es un timeline. Primero aplica el estado inicial con `gsap.set` y retira `.js-anim`.
       Luego encadena:
-      1. `[data-nav-item]` desde `y: -16, autoAlpha: 0` con `stagger 0.06`;
+      1. `[data-nav-item]` desde `y: -16, opacity: 0` con `stagger 0.06`;
       2. `[data-hero-bg]` desde `scale: 1.1` hasta 1 en 2.2 s con `power2.out`, en paralelo;
       3. `[data-hero-line]` desde `yPercent: 110` con `stagger 0.12`, 1 s, `power4.out`;
-      4. `[data-hero-fade]` desde `y: 20, autoAlpha: 0` con `stagger 0.08`.
+      4. `[data-hero-fade]` desde `y: 20, opacity: 0` con `stagger 0.08`.
     - **Contadores.** Para cada `[data-counter]`, lee el valor final del texto y anima con
       `gsap.from(el, { textContent: 0, snap: { textContent: 1 }, duration: 2, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } })`.
     - **Reveal en rejilla.** Para cada `[data-reveal-group]`, aplica
-      `gsap.set(hijos, { autoAlpha: 0, y: 40 })` y después
-      `ScrollTrigger.batch(hijos, { start: 'top 88%', once: true, onEnter: b => gsap.to(b, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' }) })`.
+      `gsap.set(hijos, { opacity: 0, y: 40 })` y después
+      `ScrollTrigger.batch(hijos, { start: 'top 88%', once: true, onEnter: b => gsap.to(b, { opacity: 1, y: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' }) })`.
     - **Firma.** Para cada `[data-signature] path`, toma `len = getTotalLength()`, pone
       `strokeDasharray` y `strokeDashoffset` a `len` y lo anima a 0 con
       `scrollTrigger: { trigger: '#maestro', start: 'top 70%', end: 'center center', scrub: true }`.

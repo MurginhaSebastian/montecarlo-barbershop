@@ -3,7 +3,7 @@ import type { Business, Metric, Photo, Service, ValueProp } from '../domain/barb
 export const business: Business = {
   name: 'Montecarlo Barbershop',
   whatsapp: '51000000000', // REEMPLAZAR: número real con código de país
-  foundedYear: 2016,
+  foundedYear: 2016, // REEMPLAZAR: confirmar
   address: { street: 'Av. Ejemplo 123', district: 'Miraflores', city: 'Lima' }, // REEMPLAZAR
   hours: [ // REEMPLAZAR
     { days: 'Lunes a viernes', hours: '9:00 – 21:00' },
@@ -18,9 +18,9 @@ export const business: Business = {
 };
 
 export const seo = {
-  title: 'Montecarlo Barbershop · Barbería en Miraflores, Lima',
+  title: `${business.name} · Barbería en ${business.address.district}, ${business.address.city}`,
   description:
-    'Cortes, fades, barba y afeitado con toalla caliente en Miraflores, Lima. Reserva tu cita por WhatsApp en un minuto.',
+    `Cortes, fades, barba y afeitado con toalla caliente en ${business.address.district}, ${business.address.city}. Reserva tu cita por WhatsApp en un minuto.`,
   ogImage: 'og.jpg',
 };
 
@@ -36,14 +36,14 @@ export const navLinks: { label: string; href: `#${string}` }[] = [
 export const hero: { eyebrow: string; titleLines: [string, string]; subtitle: string; photo: Photo } = {
   eyebrow: 'Tu barbero personal',
   titleLines: ['Montecarlo', 'Barbershop'],
-  subtitle: 'Cortes, barba y afeitado clásico en Miraflores, Lima.',
+  subtitle: `Cortes, barba y afeitado clásico en ${business.address.district}, ${business.address.city}.`,
   photo: { file: 'hero.jpg', alt: 'Barbero perfilando el corte de un cliente en su silla' },
 };
 
 export const intro: {
   eyebrow: string; title: string; body: string; collage: [Photo, Photo, Photo]; side: Photo;
 } = {
-  eyebrow: 'Desde 2016',
+  eyebrow: `Desde ${business.foundedYear}`,
   title: 'Somos Montecarlo y cortamos como si fuera para nosotros.',
   body:
     'Aquí el corte es un oficio: medimos, marcamos las líneas y rematamos con navaja. ' +
@@ -56,7 +56,7 @@ export const intro: {
   side: { file: 'intro-lateral.jpg', alt: 'Interior de la barbería con las sillas de corte' },
 };
 
-export const metrics: Metric[] = [
+export const metrics: Metric[] = [ // REEMPLAZAR: confirmar las cifras
   { value: 10, label: 'Años de experiencia' },
   { value: 15, label: 'Barberos en el equipo' },
   { prefix: '>', value: 20, label: 'Estilos de corte' },

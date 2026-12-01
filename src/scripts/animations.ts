@@ -7,20 +7,21 @@ const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = do
   Array.from(root.querySelectorAll<T>(sel));
 
 function hero() {
-  const navItems = all('[data-nav-item]');
+  // Solo los visibles: los del menú móvil y los display:none no deben sumar stagger
+  const navItems = all('[data-nav-item]').filter((el) => !el.closest('#menu-movil') && el.getClientRects().length > 0);
   const lines = all('[data-hero-line]');
   const fades = all('[data-hero-fade]');
   const bg = all('[data-hero-bg]');
-  gsap.set(navItems, { y: -16, autoAlpha: 0 });
+  gsap.set(navItems, { y: -16, opacity: 0 });
   gsap.set(lines, { yPercent: 110 });
-  gsap.set(fades, { y: 20, autoAlpha: 0 });
+  gsap.set(fades, { y: 20, opacity: 0 });
   gsap.set(bg, { scale: 1.1 });
   document.documentElement.classList.remove('js-anim');
   gsap.timeline()
-    .to(navItems, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.6, ease: 'power3.out', clearProps: 'transform' })
+    .to(navItems, { y: 0, opacity: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out', clearProps: 'transform' })
     .to(bg, { scale: 1, duration: 2.2, ease: 'power2.out', clearProps: 'transform' }, '<')
-    .to(lines, { yPercent: 0, stagger: 0.12, duration: 1, ease: 'power4.out' })
-    .to(fades, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.7, ease: 'power3.out', clearProps: 'transform' });
+    .to(lines, { yPercent: 0, stagger: 0.12, duration: 1, ease: 'power4.out' }, 0.3)
+    .to(fades, { y: 0, opacity: 1, stagger: 0.08, duration: 0.6, ease: 'power3.out', clearProps: 'transform' }, '-=1');
 }
 
 function counters() {
@@ -39,15 +40,18 @@ function reveals() {
     const show = (els: Element[]) => {
       const todo = els.filter((e) => !shown.has(e));
       todo.forEach((e) => shown.add(e));
-      if (todo.length) gsap.to(todo, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out', clearProps: 'transform' });
+      if (todo.length) gsap.to(todo, { opacity: 1, y: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out', clearProps: 'transform' });
     };
-    gsap.set(items, { autoAlpha: 0, y: 40 });
+    gsap.set(items, { opacity: 0, y: 40 });
+    // Foco por teclado: muestra de inmediato lo que el usuario alcanza con Tab
+    const onFocus = (e: FocusEvent) => { const i = items.findIndex((it) => it.contains(e.target as Node)); if (i >= 0) show(items.slice(0, i + 1)); };
+    group.addEventListener('focusin', onFocus);
     ScrollTrigger.batch(items, { start: 'top 88%', once: true, onEnter: show });
     // Carga con ancla o scroll restaurado: lo que ya quedó por encima, o no puede llegar a "top 88%", se revela igual
     const sweep = () => show(items.filter((e) => e.getBoundingClientRect().top < innerHeight * 0.88));
     ScrollTrigger.addEventListener('refresh', sweep);
     const end = ScrollTrigger.create({ start: 'max', onEnter: () => show(items), onRefresh: (st) => st.progress === 1 && show(items) });
-    return () => { ScrollTrigger.removeEventListener('refresh', sweep); end.kill(); };
+    return () => { group.removeEventListener('focusin', onFocus); ScrollTrigger.removeEventListener('refresh', sweep); end.kill(); };
   });
   return () => offs.forEach((off) => off());
 }

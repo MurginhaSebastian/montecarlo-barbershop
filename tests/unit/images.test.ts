@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -42,7 +41,10 @@ describe('imágenes', () => {
     expect(new Set(SLOTS.map((s: { file: string }) => s.file))).toEqual(new Set(dataFiles()));
   });
   it('todas las fotos de los datos existen', () => {
-    for (const f of dataFiles()) expect(existsSync('src/assets/images/' + f), f).toBe(true);
+    for (const f of dataFiles()) expect(() => photoSrc(f), f).not.toThrow();
+  });
+  it('photoSrc ignora mayúsculas en nombre y extensión', () => {
+    expect(photoSrc('HERO.JPG')).toBe(photoSrc('hero.jpg'));
   });
   it('photoSrc avisa con claridad', () => {
     expect(() => photoSrc('no-existe.jpg')).toThrow('Falta src/assets/images/no-existe.jpg. Revisa IMAGENES.md.');

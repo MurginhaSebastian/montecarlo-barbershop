@@ -19,11 +19,12 @@ Busca la palabra `REEMPLAZAR` en ese archivo. Son estos datos provisionales:
 
 | Campo | Qué es |
 |---|---|
-| `business.whatsapp` | Tu número de WhatsApp con código de país, sin `+` ni espacios (ejemplo: `51987654321`). Es el único sitio donde se escribe. |
+| `business.whatsapp` | Tu número de WhatsApp con código de país, sin `+` ni espacios (ejemplo: `51900000000`). Es el único sitio donde se escribe. |
 | `business.address` | Calle, distrito y ciudad. |
 | `business.hours` | Horarios de atención. |
 | `business.social` | Enlaces reales a tu Instagram, Facebook y TikTok. |
 | `services` (campo `price`) | Los precios de cada servicio, en soles. |
+| `metrics` y `business.foundedYear` | Las cifras (años, barberos, estilos, clientes) y el año de fundación; confírmalos. |
 | `master.name` | El nombre del maestro barbero. |
 
 ## Las fotos

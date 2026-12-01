@@ -31,7 +31,7 @@ const h = 'text-xs font-semibold uppercase tracking-[0.2em] text-muted-dark';
           {address.street}<br />{address.district}, {address.city}
         </address>
         <a href={waMeBase(business.whatsapp)} target="_blank" rel="noopener noreferrer"
-           class="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4">{formatPhone(business.whatsapp)}</a>
+           class="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4"><span class="sr-only">WhatsApp: </span>{formatPhone(business.whatsapp)}</a>
       </div>
       <div class="min-w-0">
         <h2 class={h}>Escríbenos</h2>

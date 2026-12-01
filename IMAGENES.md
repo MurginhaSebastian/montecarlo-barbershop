@@ -4,7 +4,7 @@ Las fotos están en `src/assets/images/`. Ahora mismo son marcadores grises; ree
 
 ## Cómo cambiarlas
 
-1. Reemplaza cada archivo por tu foto **con el mismo nombre y la misma extensión** (si el marcador es `.jpg`, tu foto debe ser `.jpg`; `maestro.png` debe ser `.png`).
+1. Reemplaza cada archivo por tu foto **con el mismo nombre y la misma extensión** (si el marcador es `.jpg`, tu foto debe ser `.jpg`; `maestro.png` debe ser `.png`). Las mayúsculas no importan (`HERO.JPG` vale). Si cambias una foto, actualiza también su `alt` en `src/data/barberData.ts`.
 2. **Hero (`hero.jpg`):** el sujeto debe ir centrado, porque en el móvil la foto se recorta a lo alto.
 3. **`maestro.png`:** va recortado, con fondo transparente o blanco.
 4. `npm run placeholders` solo crea los marcadores que falten: nunca pisa tus fotos.

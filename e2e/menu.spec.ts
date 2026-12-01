@@ -22,3 +22,11 @@ test('un enlace del menú lo cierra y la página vuelve a desplazarse', async ({
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
 });
+test('el menú abierto se desplaza en pantalla baja', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/');
+  await page.locator('#menu-toggle').click();
+  await page.mouse.move(400, 200);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.locator('#menu-movil').evaluate(e => e.scrollTop)).toBeGreaterThan(0);
+});

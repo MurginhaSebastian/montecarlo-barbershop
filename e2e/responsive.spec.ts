@@ -21,6 +21,7 @@ for (const width of WIDTHS) {
 test('objetivos táctiles de 44px en la cabecera a 390px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.locator('#menu-toggle')).toHaveCSS('transform', 'none'); // fin de la entrada: mide sin transformación
   const box = await page.locator('#menu-toggle').boundingBox();
   expect(box!.width).toBeGreaterThanOrEqual(44);
   expect(box!.height).toBeGreaterThanOrEqual(44);

@@ -1,5 +1,6 @@
 ---
 import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
 import Logo from '../ui/Logo.astro';
 import ArrowButton from '../ui/ArrowButton.astro';
 import SocialLinks from '../ui/SocialLinks.astro';
@@ -34,24 +35,27 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
       </div>
       <button
         id="menu-toggle" data-nav-item type="button" aria-expanded="false" aria-controls="menu-movil"
-        class="flex h-11 w-11 items-center justify-center lg:hidden"
+        class="group flex h-11 w-11 items-center justify-center lg:hidden"
       >
         <span class="sr-only" data-label>Abrir menú</span>
-        <Menu size={24} aria-hidden="true" />
+        <Menu size={24} aria-hidden="true" class="group-aria-expanded:hidden" />
+        <X size={24} aria-hidden="true" class="hidden group-aria-expanded:block" />
       </button>
     </div>
   </div>
 </header>
 
-<div id="menu-movil" hidden class="fixed inset-0 z-40 overflow-y-auto bg-ink text-white lg:hidden">
+<div id="menu-movil" hidden data-lenis-prevent class="fixed inset-0 z-40 overflow-y-auto bg-ink text-white lg:hidden">
   <div class="wrap flex min-h-full flex-col justify-center gap-8 pb-10 pt-[calc(var(--header-h)+16px)]">
-    <ul class="flex flex-col">
-      {navLinks.map((l) => (
-        <li data-nav-item>
-          <a href={l.href} class="flex min-h-14 items-center font-display text-3xl font-bold uppercase tracking-[-0.01em]">{l.label}</a>
-        </li>
-      ))}
-    </ul>
+    <nav aria-label="Menú">
+      <ul class="flex flex-col">
+        {navLinks.map((l) => (
+          <li data-nav-item>
+            <a href={l.href} class="flex min-h-14 items-center font-display text-3xl font-bold uppercase tracking-[-0.01em]">{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
     <div data-nav-item><ArrowButton href={book} label="Reservar cita" tone="light" external /></div>
     <SocialLinks tone="light" class="-ml-3" />
   </div>
