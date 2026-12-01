@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/syne';
+import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import { business, seo, services } from '../data/barberData';
+import { photoSrc } from '../lib/images';
+import { formatPhone, formatPrice } from '../lib/format';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+
+const og = await getImage({ src: photoSrc(seo.ogImage), width: 1200, height: 630, format: 'jpg' });
+const prices = services.map((s) => s.price);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HairSalon',
+  name: business.name,
+  telephone: formatPhone(business.whatsapp),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: business.address.street,
+    addressLocality: business.address.district,
+    addressRegion: business.address.city,
+    addressCountry: 'PE',
+  },
+  priceRange: `${formatPrice(Math.min(...prices))} – ${formatPrice(Math.max(...prices))}`,
+};
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0A0A0A" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_PE" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={og.src} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-anim');
+        setTimeout(() => document.documentElement.classList.remove('js-anim'), 3000);
+      }
+    </script>
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="fixed left-4 top-4 z-[70] -translate-y-24 bg-paper px-4 py-3 text-sm font-semibold text-ink focus:translate-y-0"
+    >Saltar al contenido</a>
+    <slot />
+    <script>import '../scripts/main';</script>
+  </body>
+</html>

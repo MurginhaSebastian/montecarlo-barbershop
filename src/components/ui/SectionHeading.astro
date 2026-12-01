@@ -1,0 +1,9 @@
+---
+interface Props { eyebrow: string; title: string; tone: 'light' | 'dark'; align?: 'left' | 'center' }
+const { eyebrow, title, tone, align = 'left' } = Astro.props;
+---
+
+<div class:list={[align === 'center' && 'text-center']}>
+  <p class:list={['text-xs uppercase tracking-[0.2em]', tone === 'dark' ? 'text-muted-dark' : 'text-muted']}>{eyebrow}</p>
+  <h2 class:list={['mt-3 text-3xl sm:text-4xl lg:text-5xl', tone === 'dark' ? 'text-white' : 'text-ink']}>{title}</h2>
+</div>

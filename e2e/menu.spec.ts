@@ -1,0 +1,22 @@
+import { test, expect } from '@playwright/test';
+
+test.use({ viewport: { width: 390, height: 844 } });
+
+test('el menú abre, se cierra con Escape y devuelve el foco', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.locator('#menu-toggle');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#menu-movil')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#menu-movil')).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+test('un enlace del menú lo cierra y la página vuelve a desplazarse', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#menu-toggle').click();
+  await page.locator('#menu-movil a[href="#servicios"]').click();
+  await expect(page.locator('#menu-movil')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+});

@@ -1,0 +1,19 @@
+---
+import { Picture } from 'astro:assets';
+import type { Photo } from '../../domain/barbershop';
+import { photoSrc } from '../../lib/images';
+
+interface Props { photo: Photo; widths: number[]; sizes: string; class?: string; eager?: boolean }
+const { photo, widths, sizes, class: className, eager = false } = Astro.props;
+---
+
+<Picture
+  src={photoSrc(photo.file)}
+  alt={photo.alt}
+  formats={['avif', 'webp']}
+  widths={widths}
+  sizes={sizes}
+  class={className}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+/>

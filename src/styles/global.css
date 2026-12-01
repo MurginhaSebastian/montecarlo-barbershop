@@ -1,1 +1,36 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0a;
+  --color-paper: #ffffff;
+  --color-mist: #f4f4f2;
+  --color-muted: #5c5c5c;
+  --color-muted-dark: #a3a3a3;
+  --font-display: "Syne Variable", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
+}
+
+@utility wrap {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (width >= 40rem) { padding-inline: 24px; }
+  @media (width >= 64rem) { padding-inline: 32px; }
+}
+
+:root { --header-h: 64px; }
+@media (width >= 64rem) { :root { --header-h: 72px; } }
+
+html { scroll-padding-top: var(--header-h); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body { font-family: var(--font-sans); font-size: 16px; background: var(--color-paper); color: var(--color-ink); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: -0.01em; }
+
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.js-anim [data-hero-line], .js-anim [data-hero-fade], .js-anim [data-nav-item] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

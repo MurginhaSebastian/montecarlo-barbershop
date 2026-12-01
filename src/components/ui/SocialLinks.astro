@@ -1,0 +1,23 @@
+---
+import { siInstagram, siFacebook, siTiktok } from 'simple-icons';
+import { business } from '../../data/barberData';
+
+interface Props { tone: 'light' | 'dark'; class?: string }
+const { tone, class: className } = Astro.props;
+const items = [
+  { label: 'Instagram', href: business.social.instagram, icon: siInstagram },
+  { label: 'Facebook', href: business.social.facebook, icon: siFacebook },
+  { label: 'TikTok', href: business.social.tiktok, icon: siTiktok },
+];
+---
+
+<ul class:list={['flex items-center', tone === 'light' ? 'text-white' : 'text-ink', className]}>
+  {items.map((i) => (
+    <li>
+      <a href={i.href} aria-label={i.label} target="_blank" rel="noopener noreferrer"
+         class="flex h-11 w-11 items-center justify-center opacity-90 transition-opacity hover:opacity-100">
+        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-current" aria-hidden="true"><path d={i.icon.path} /></svg>
+      </a>
+    </li>
+  ))}
+</ul>

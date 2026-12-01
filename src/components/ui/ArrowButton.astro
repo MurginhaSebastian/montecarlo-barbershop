@@ -1,0 +1,29 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+
+interface Props {
+  href: string; label: string; tone: 'light' | 'dark'; size?: 'md' | 'sm'; external?: boolean; ariaLabel?: string;
+}
+const { href, label, tone, size = 'md', external = false, ariaLabel } = Astro.props;
+const tones = {
+  light: 'border-white text-white hover:bg-white hover:text-ink',
+  dark: 'border-ink text-ink hover:bg-ink hover:text-white',
+};
+---
+
+<a
+  href={href}
+  data-magnetic
+  aria-label={ariaLabel}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  class:list={[
+    'group inline-flex h-12 items-stretch border text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-300 active:scale-[0.98]',
+    tones[tone],
+  ]}
+>
+  <span class:list={['flex items-center', size === 'sm' ? 'px-4' : 'px-6 sm:px-8']}>{label}</span>
+  <span class="flex w-12 items-center justify-center border-l border-current">
+    <ArrowUpRight size={18} class="transition-transform duration-300 group-hover:rotate-45" aria-hidden="true" />
+  </span>
+</a>

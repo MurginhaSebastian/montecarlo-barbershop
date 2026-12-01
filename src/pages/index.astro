@@ -1,13 +1,19 @@
 ---
-import '../styles/global.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/sections/Navbar.astro';
+import Hero from '../components/sections/Hero.astro';
+import { seo } from '../data/barberData';
 ---
 
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Montecarlo Barbershop</title>
-  </head>
-  <body></body>
-</html>
+<BaseLayout title={seo.title} description={seo.description}>
+  <Navbar />
+  <main id="contenido">
+    <Hero />
+    <section id="nosotros" class="min-h-screen bg-paper"></section>
+    <section id="servicios" class="min-h-screen bg-ink"></section>
+    <section id="valores" class="min-h-screen bg-paper"></section>
+    <section id="maestro" class="min-h-screen bg-mist"></section>
+    <section id="galeria" class="min-h-screen bg-paper"></section>
+  </main>
+  <footer id="contacto" class="min-h-screen bg-ink"></footer>
+</BaseLayout>

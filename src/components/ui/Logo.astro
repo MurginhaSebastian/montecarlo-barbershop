@@ -1,0 +1,12 @@
+---
+interface Props { tone: 'light' | 'dark' }
+const { tone } = Astro.props;
+---
+
+<a href="#inicio" aria-label="Montecarlo Barbershop, ir al inicio" class:list={['flex min-h-11 items-center gap-2', tone === 'light' ? 'text-white' : 'text-ink']}>
+  <span aria-hidden="true" class="h-7 w-px rotate-[25deg] bg-current"></span>
+  <span class="leading-none">
+    <span class="block font-display text-base font-bold uppercase tracking-[-0.01em] sm:text-lg">Montecarlo</span>
+    <span class="mt-1 block text-[10px] font-semibold uppercase tracking-[0.3em]">Barbershop</span>
+  </span>
+</a>

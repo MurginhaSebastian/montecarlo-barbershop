@@ -1,0 +1,47 @@
+---
+import Photo from '../ui/Photo.astro';
+import ArrowButton from '../ui/ArrowButton.astro';
+import SocialLinks from '../ui/SocialLinks.astro';
+import { siWhatsapp } from 'simple-icons';
+import { business, hero } from '../../data/barberData';
+import { buildWhatsAppUrl, bookingMessage, waMeBase } from '../../lib/whatsapp';
+import { formatPhone } from '../../lib/format';
+
+const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
+---
+
+<section id="inicio" class="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-ink text-white">
+  <div data-hero-bg class="absolute inset-0">
+    <Photo photo={hero.photo} widths={[640, 960, 1280, 1920, 2400]} sizes="100vw" class="h-full w-full object-cover" eager />
+    <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/70"></div>
+  </div>
+
+  <div class="wrap relative z-10 flex flex-col items-center pb-28 pt-[calc(var(--header-h)+32px)] text-center">
+    <p data-hero-fade class="text-xs uppercase tracking-[0.2em]">{hero.eyebrow}</p>
+    <h1 class="mt-5 w-full text-[clamp(2.25rem,10.5vw,7.5rem)] leading-[0.95]">
+      {hero.titleLines.map((line) => (
+        <span class="block overflow-hidden"><span data-hero-line class="block">{line}</span></span>
+      ))}
+    </h1>
+    <p data-hero-fade class="mt-6 max-w-md text-sm text-white/85 sm:text-base">{hero.subtitle}</p>
+    <div data-hero-fade class="mt-8">
+      <ArrowButton href={book} label="Reservar cita" tone="light" external />
+    </div>
+  </div>
+
+  <div data-hero-fade class="absolute bottom-0 left-6 z-10 hidden h-16 items-center sm:flex lg:left-8">
+    <a href={waMeBase(business.whatsapp)} target="_blank" rel="noopener noreferrer"
+       class="flex min-h-11 items-center gap-2 text-sm font-medium">
+      <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-current" aria-hidden="true"><path d={siWhatsapp.path} /></svg>
+      {formatPhone(business.whatsapp)}
+    </a>
+  </div>
+  <div data-hero-fade class="absolute bottom-0 right-3 z-10 hidden h-16 items-center sm:flex lg:right-5">
+    <SocialLinks tone="light" />
+  </div>
+
+  <div data-hero-fade class="absolute bottom-0 left-1/2 z-10 -translate-x-1/2">
+    <a href="#nosotros" aria-label="Bajar a la presentación"
+       class="flex h-[72px] w-36 items-center justify-center rounded-t-full bg-ink pt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white">SCROLL</a>
+  </div>
+</section>
