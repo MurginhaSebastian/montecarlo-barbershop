@@ -4,12 +4,14 @@ export function initMenu(onToggle?: (open: boolean) => void): void {
   if (!toggle || !menu) return;
   const label = toggle.querySelector<HTMLElement>('[data-label]');
   const root = document.documentElement;
+  const behind = document.querySelectorAll<HTMLElement>('main, footer');
 
   const set = (open: boolean, restoreFocus = false) => {
     menu.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     if (label) label.textContent = open ? 'Cerrar menú' : 'Abrir menú';
     root.style.overflow = open ? 'hidden' : '';
+    behind.forEach((el) => { el.inert = open; });
     if (open) menu.querySelector<HTMLElement>('a')?.focus();
     else if (restoreFocus) toggle.focus();
     onToggle?.(open);

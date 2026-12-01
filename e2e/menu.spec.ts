@@ -8,8 +8,10 @@ test('el menú abre, se cierra con Escape y devuelve el foco', async ({ page }) 
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#menu-movil')).toBeVisible();
+  await expect(page.locator('main')).toHaveAttribute('inert', '');
   await page.keyboard.press('Escape');
   await expect(page.locator('#menu-movil')).toBeHidden();
+  await expect(page.locator('main')).not.toHaveAttribute('inert', '');
   await expect(toggle).toBeFocused();
 });
 test('un enlace del menú lo cierra y la página vuelve a desplazarse', async ({ page }) => {

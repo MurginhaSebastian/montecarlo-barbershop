@@ -1,0 +1,59 @@
+import { test, expect } from '@playwright/test';
+import { scrollThrough } from './helpers';
+
+const OCULTABLES = ['[data-reveal]', '[data-hero-line]', '[data-hero-fade]', '[data-nav-item]'];
+
+test('con movimiento reducido todo queda visible y las cifras en su valor final', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await scrollThrough(page);
+  for (const sel of OCULTABLES) for (const el of await page.locator(sel).all()) await expect(el).toHaveCSS('opacity', '1');
+  await expect(page.locator('[data-counter]')).toHaveText(['10', '15', '20', '450']);
+});
+test('con movimiento normal nada queda oculto tras recorrer la página', async ({ page }) => {
+  await page.goto('/');
+  await scrollThrough(page);
+  await page.waitForTimeout(2500);
+  for (const sel of OCULTABLES) for (const el of await page.locator(sel).all()) await expect(el).toHaveCSS('opacity', '1');
+  await expect(page.locator('[data-counter]').last()).toHaveText('450');
+});
+test('el contador arranca en 0 antes de verse (la animación existe)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-counter]').last()).toHaveText('0');
+});
+test('al pulsar Servicios la sección empieza justo bajo la cabecera', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#nav-principal a[href="#servicios"]').click();
+  await page.waitForTimeout(1800);
+  const headerBottom = await page.locator('header').evaluate(e => e.getBoundingClientRect().bottom);
+  const top = await page.locator('#servicios').evaluate(e => e.getBoundingClientRect().top);
+  expect(Math.abs(top - headerBottom)).toBeLessThanOrEqual(2);
+});
+test('en pantallas táctiles no hay efecto magnético', async ({ browser }) => {
+  const ctx = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const btn = page.locator('#inicio [data-magnetic]').first();
+  const box = (await btn.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 4, box.y + 4);
+  await page.waitForTimeout(500);
+  await expect(btn).toHaveCSS('transform', 'none');
+  await ctx.close();
+});
+
+test('al cargar con ancla (#contacto) los reveals ya pasados quedan visibles', async ({ page }) => {
+  await page.goto('/#contacto');
+  await page.waitForTimeout(2000);
+  for (const el of await page.locator('#servicios [data-reveal], #galeria [data-reveal]').all()) await expect(el).toHaveCSS('opacity', '1');
+});
+test('con puntero fino el botón del hero se mueve hacia el cursor y vuelve a reposo', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(3500);
+  const btn = page.locator('#inicio [data-magnetic]').first();
+  const box = (await btn.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width - 3, box.y + 3, { steps: 5 });
+  await expect.poll(() => btn.evaluate(e => getComputedStyle(e).transform), { timeout: 800 }).not.toBe('none');
+  await page.mouse.move(5, 5, { steps: 5 });
+  await expect.poll(() => btn.evaluate(e => getComputedStyle(e).transform), { timeout: 1000 }).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+});
