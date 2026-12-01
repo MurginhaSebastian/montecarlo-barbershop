@@ -1,0 +1,28 @@
+---
+import Photo from '../ui/Photo.astro';
+import ArrowButton from '../ui/ArrowButton.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { business, gallery } from '../../data/barberData';
+import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
+
+const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
+---
+
+<section id="galeria" class="bg-paper py-24 text-ink lg:py-32">
+  <div class="wrap">
+    <SectionHeading eyebrow={gallery.eyebrow} title={gallery.title} tone="dark" align="center" />
+    <p class="mx-auto mt-6 max-w-xl text-center text-base text-muted">{gallery.subtitle}</p>
+    <div data-reveal-group class="mt-12 grid grid-cols-2 gap-3 lg:mt-16 lg:grid-cols-3 lg:gap-6">
+      {gallery.photos.map((p) => (
+        <div data-reveal class="group aspect-square overflow-hidden">
+          <Photo photo={p} widths={[320, 480, 720, 960]} sizes="(min-width: 1024px) 33vw, 50vw"
+            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+        </div>
+      ))}
+    </div>
+    <div class="mt-12 flex flex-wrap items-center justify-center gap-4 lg:mt-16">
+      <ArrowButton href={business.social.instagram} label="Ver más en Instagram" tone="dark" external />
+      <ArrowButton href={book} label="Reservar cita" tone="dark" external />
+    </div>
+  </div>
+</section>

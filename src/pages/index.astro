@@ -6,6 +6,8 @@ import Intro from '../components/sections/Intro.astro';
 import Services from '../components/sections/Services.astro';
 import Values from '../components/sections/Values.astro';
 import Master from '../components/sections/Master.astro';
+import Gallery from '../components/sections/Gallery.astro';
+import Footer from '../components/sections/Footer.astro';
 import { seo } from '../data/barberData';
 ---
 
@@ -17,7 +19,7 @@ import { seo } from '../data/barberData';
     <Services />
     <Values />
     <Master />
-    <section id="galeria" class="min-h-screen bg-paper"></section>
+    <Gallery />
   </main>
-  <footer id="contacto" class="min-h-screen bg-ink"></footer>
+  <Footer />
 </BaseLayout>

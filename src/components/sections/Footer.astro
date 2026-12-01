@@ -1,0 +1,59 @@
+---
+import Send from '@lucide/astro/icons/send';
+import Logo from '../ui/Logo.astro';
+import SocialLinks from '../ui/SocialLinks.astro';
+import { business } from '../../data/barberData';
+import { waMeBase } from '../../lib/whatsapp';
+import { formatPhone } from '../../lib/format';
+
+const { address } = business;
+const h = 'text-xs font-semibold uppercase tracking-[0.2em] text-muted-dark';
+---
+
+<footer id="contacto" class="bg-ink pt-20 text-white">
+  <div class="wrap">
+    <div class="grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+      <div>
+        <Logo tone="light" />
+        <p class="mt-4 max-w-[16rem] text-sm text-muted-dark">Cortes y barba con navaja, en el corazón de {address.district}.</p>
+      </div>
+      <div>
+        <h2 class={h}>Horario</h2>
+        <ul data-hours class="mt-4 space-y-3 text-sm">
+          {business.hours.map((x) => (
+            <li><span class="block">{x.days}</span><span class="text-muted-dark">{x.hours}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class={h}>Ubicación</h2>
+        <address class="mt-4 text-sm not-italic leading-relaxed">
+          {address.street}<br />{address.district}, {address.city}
+        </address>
+        <a href={waMeBase(business.whatsapp)} target="_blank" rel="noopener noreferrer"
+           class="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4">{formatPhone(business.whatsapp)}</a>
+      </div>
+      <div class="min-w-0">
+        <h2 class={h}>Escríbenos</h2>
+        <form data-inquiry-form action={waMeBase(business.whatsapp)} method="get" target="_blank"
+              data-phone={business.whatsapp} data-business={business.name} class="mt-4">
+          <label for="consulta" class="mb-2 block text-sm">Tu consulta</label>
+          <div class="flex">
+            <input id="consulta" name="text" required maxlength="500" aria-describedby="consulta-error"
+              class="h-12 min-w-0 flex-1 border border-white/30 bg-transparent px-4 text-sm text-white placeholder:text-muted-dark focus-visible:border-white" />
+            <button type="submit" aria-label="Enviar por WhatsApp"
+              class="flex h-12 w-12 shrink-0 items-center justify-center border border-l-0 border-white/30 transition-colors hover:bg-white hover:text-ink">
+              <Send size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <p id="consulta-error" role="alert" hidden class="mt-2 text-sm text-white">Escribe tu consulta antes de enviarla.</p>
+        </form>
+        <SocialLinks tone="light" class="mt-4 -ml-3" />
+      </div>
+    </div>
+    <div class="mt-16 flex flex-wrap items-center justify-between gap-x-6 border-t border-white/10 text-xs text-muted-dark">
+      <p class="py-3">© {new Date().getFullYear()} {business.name}</p>
+      <a href="#inicio" class="inline-flex min-h-11 items-center hover:text-white">Volver arriba</a>
+    </div>
+  </div>
+</footer>
