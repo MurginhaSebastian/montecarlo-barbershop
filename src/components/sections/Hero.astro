@@ -19,8 +19,8 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
   <div class="wrap relative z-10 flex flex-col items-center pb-28 pt-[calc(var(--header-h)+32px)] text-center">
     <p data-hero-fade class="text-xs uppercase tracking-[0.2em]">{hero.eyebrow}</p>
     <h1 class="mt-5 w-full text-[clamp(2.25rem,10.5vw,7.5rem)] leading-[0.95]">
-      {hero.titleLines.map((line) => (
-        <span class="block overflow-hidden"><span data-hero-line class="block">{line}</span></span>
+      {hero.titleLines.map((line, i) => (
+        <>{i > 0 && ' '}<span class="block overflow-hidden"><span data-hero-line class="block">{line}</span></span></>
       ))}
     </h1>
     <p data-hero-fade class="mt-6 max-w-md text-sm text-white/85 sm:text-base">{hero.subtitle}</p>

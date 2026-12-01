@@ -5,5 +5,5 @@ const { eyebrow, title, tone, align = 'left' } = Astro.props;
 
 <div class:list={[align === 'center' && 'text-center']}>
   <p class:list={['text-xs uppercase tracking-[0.2em]', tone === 'light' ? 'text-muted-dark' : 'text-muted']}>{eyebrow}</p>
-  <h2 class:list={['mt-3 text-3xl sm:text-4xl lg:text-5xl', tone === 'light' ? 'text-white' : 'text-ink']}>{title}</h2>
+  <h2 class:list={['mt-3 text-2xl leading-[1.1] sm:text-3xl lg:text-4xl', tone === 'light' ? 'text-white' : 'text-ink']}>{title}</h2>
 </div>

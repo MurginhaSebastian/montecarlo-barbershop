@@ -104,6 +104,11 @@ export function initAnimations(): gsap.MatchMedia {
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', parallax);
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
   document.fonts.ready.then(() => ScrollTrigger.refresh());
-  addEventListener('load', () => ScrollTrigger.refresh());
+  addEventListener('load', () => {
+    ScrollTrigger.refresh();
+    // refresh() hace scrollTo(0,0) y cancela el salto al ancla del navegador si este aún no ocurrió: lo repetimos
+    // solo si el salto se perdió (scrollY ~0): si ya hay scroll, el usuario se movió y no hay que devolverlo
+    if (location.hash && scrollY < 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  });
   return mm;
 }

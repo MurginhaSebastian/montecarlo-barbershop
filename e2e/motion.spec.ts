@@ -57,3 +57,14 @@ test('con puntero fino el botón del hero se mueve hacia el cursor y vuelve a re
   await page.mouse.move(5, 5, { steps: 5 });
   await expect.poll(() => btn.evaluate(e => getComputedStyle(e).transform), { timeout: 1000 }).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
 });
+
+test('un ancla inválida o mal codificada no lanza errores', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  for (const hash of ['#1a', '#%']) {
+    await page.goto('about:blank'); // evita la navegación solo de hash, que no recarga
+    await page.goto('/' + hash);
+    await page.waitForTimeout(800);
+  }
+  expect(errors).toEqual([]);
+});
