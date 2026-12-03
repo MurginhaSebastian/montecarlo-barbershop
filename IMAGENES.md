@@ -9,6 +9,10 @@ Las fotos están en `src/assets/images/`. Ahora mismo son marcadores grises; ree
 3. **`maestro.png`:** va recortado, con fondo transparente o blanco.
 4. `npm run placeholders` solo crea los marcadores que falten: nunca pisa tus fotos.
 
+**Logo:** la máquina con "MC" de la cabecera y del pie es `src/assets/brand/logo-mc.png`, en PNG con
+fondo transparente y trazos blancos, así que siempre va sobre fondo oscuro. Para cambiarlo, reemplaza ese
+archivo por otro con el mismo nombre.
+
 Si una foto tiene otro nombre u otra extensión, la web avisa con el error `Falta src/assets/images/<archivo>. Revisa IMAGENES.md.`
 
 ## Tabla de fotos
