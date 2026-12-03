@@ -18,6 +18,11 @@ Estas decisiones ganan sobre el prompt de abajo cuando no coinciden.
   exactos. **La web debe ser responsive.**
 - **Tipografía:** Syne 700 para los títulos en mayúsculas y Plus Jakarta Sans para los textos.
 - **Skills:** usar las que hagan falta para la mejor entrega.
+- **Paleta "Clásica moderna" (2-dic-2026):** negro `#0B0B0B`, gris oscuro `#1F1F1F`, azul
+  `#2563EB`, gris claro `#E5E7EB` y blanco `#FFFFFF`. Sustituye al `#0A0A0A` del prompt. El azul
+  es el acento.
+- **Logo (2-dic-2026):** la máquina con "MC" del usuario va en la cabecera.
+- **Fotos de referencia (2-dic-2026):** fotos con licencia libre hasta que el usuario ponga las suyas.
 
 ## Prompt original del usuario (literal)
 

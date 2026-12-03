@@ -30,10 +30,10 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
       </div>
 
       <div class="relative flex flex-col items-center lg:block">
-        <Signature class="absolute right-0 top-0 z-10 w-[180px] text-ink lg:w-[280px]" />
+        <Signature class="absolute right-0 top-0 z-10 w-[180px] text-accent lg:w-[280px]" />
         <Photo photo={master.photo} widths={[420, 640, 1040]} sizes="(min-width: 1024px) 520px, 420px"
           class="mx-auto block h-auto w-full max-w-[420px] lg:ml-auto lg:mr-0 lg:max-w-[520px]" />
-        <figure class="relative z-20 -mt-10 w-full max-w-[280px] bg-ink p-8 text-white lg:absolute lg:bottom-12 lg:left-0 lg:mt-0">
+        <figure class="relative z-20 -mt-10 w-full max-w-[280px] border-t-2 border-accent bg-graphite p-8 text-white lg:absolute lg:bottom-12 lg:left-0 lg:mt-0">
           <blockquote class="text-base leading-snug">{master.quote}</blockquote>
           <figcaption class="mt-4 text-xs text-muted-dark">{master.name}</figcaption>
         </figure>

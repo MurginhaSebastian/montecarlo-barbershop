@@ -13,7 +13,7 @@ import { formatPrice } from '../../lib/format';
     <div data-reveal-group class="mt-14 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
       {services.map((s) => (
         <article data-reveal class="flex flex-col items-start">
-          <ServiceIcon icon={s.icon} />
+          <ServiceIcon icon={s.icon} class="text-accent" />
           <h3 class="mt-6 text-lg">{s.name}</h3>
           <p class="mt-3 text-sm leading-relaxed text-muted-dark">{s.description}</p>
           <p class="mt-4 font-display text-lg font-bold tracking-[-0.01em]">{formatPrice(s.price)}</p>
@@ -23,7 +23,7 @@ import { formatPrice } from '../../lib/format';
             aria-label={`Reservar ${s.name} por WhatsApp`}
             target="_blank"
             rel="noopener noreferrer"
-            class="group mt-2 inline-flex min-h-11 items-center gap-2 bg-gradient-to-r from-current to-current bg-[length:0%_1px] bg-[position:0_85%] bg-no-repeat text-xs font-bold uppercase tracking-[0.15em] transition-[background-size] duration-300 hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px]"
+            class="group mt-2 inline-flex min-h-11 items-center gap-2 bg-gradient-to-r from-accent to-accent bg-[length:0%_1px] bg-[position:0_85%] bg-no-repeat text-xs font-bold uppercase tracking-[0.15em] transition-[background-size] duration-300 hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px]"
           >
             Reservar
             <ArrowUpRight size={16} aria-hidden="true" class="transition-transform duration-300 group-hover:rotate-45" />

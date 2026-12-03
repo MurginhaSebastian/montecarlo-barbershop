@@ -1,9 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0a0a0a;
+  /* Paleta "Clásica moderna". El azul no va en texto pequeño sobre fondo oscuro (3.8:1): solo
+     en titulares grandes, iconos, líneas y rellenos con texto blanco (5.2:1). */
+  --color-ink: #0b0b0b;
+  --color-graphite: #1f1f1f;
+  --color-accent: #2563eb;
   --color-paper: #ffffff;
-  --color-mist: #f4f4f2;
+  --color-mist: #e5e7eb;
   --color-muted: #5c5c5c;
   --color-muted-dark: #a3a3a3;
   --font-display: "Syne Variable", sans-serif;
@@ -28,6 +32,7 @@ body { font-family: var(--font-sans); font-size: 16px; background: var(--color-p
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: -0.01em; }
 
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+::selection { background: var(--color-accent); color: #fff; }
 
 .js-anim [data-hero-line], .js-anim [data-hero-fade], .js-anim [data-nav-item] { opacity: 0; }
 

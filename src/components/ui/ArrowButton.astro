@@ -6,8 +6,8 @@ interface Props {
 }
 const { href, label, tone, size = 'md', external = false, ariaLabel } = Astro.props;
 const tones = {
-  light: 'border-white text-white hover:bg-white hover:text-ink',
-  dark: 'border-ink text-ink hover:bg-ink hover:text-white',
+  light: 'border-white text-white hover:border-accent hover:bg-accent',
+  dark: 'border-ink text-ink hover:border-accent hover:bg-accent hover:text-white',
 };
 ---
 
