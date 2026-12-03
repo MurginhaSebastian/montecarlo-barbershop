@@ -1,13 +1,40 @@
 # Fotos de la web
 
-Las fotos están en `src/assets/images/`. Ahora mismo son marcadores grises; reemplázalos por tus fotos.
+Las fotos están en `src/assets/images/`. Ahora mismo son **fotos de referencia** en blanco y negro,
+sacadas de Wikimedia Commons, para que se entienda qué va en cada sitio. No son de la barbería:
+reemplázalas por tus fotos.
+
+Al reemplazar una, borra su entrada de `photoCredits` en `src/data/barberData.ts`. Cuando no quede
+ninguna, el pie deja de mostrar "Créditos de las fotos". Las fotos CC0 no piden atribución.
+
+| Archivo | Autor | Licencia | Fuente |
+|---|---|---|---|
+| `hero.jpg`, `og.jpg` | Mostafameraji | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Jorj_barbershop_in_mashhad_iran_canon_photography_mostafa_meraji_08.jpg) |
+| `intro-1.jpg` | Nenad Stojkovic | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Barber_cutting_hair_with_comb._Back_view_of_man_in_barber_shop.jpg) |
+| `intro-2.jpg` | Casey Fleser | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:M%C3%A1quina_de_cortar_pelo_o_cortapelos.jpg) |
+| `intro-3.jpg` | Nenad Stojkovic | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Attractive_hairdresser_is_shaving_male_beard_with_the_knife.jpg) |
+| `intro-lateral.jpg` | Mostafameraji | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Hair_coloring,_Barbershop_In_Iran,_Mashhad,_Jorj_Barber_shop,_Canon_Phot,_Mostafa_Meraji_03.jpg) |
+| `valor-1.jpg` | Alvinategyeka | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Barbershop_Ritual_07_Beard_Trimming.jpg) |
+| `valor-2.jpg` | Mostafameraji | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Jorj_Barbershop_In_Iran,_Mashhad_City,_Photography,_Mostafa_Meraji_04.jpg) |
+| `valor-3.jpg` | Alvinategyeka | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Barbershop_Ritual_09_Hot_Towel.jpg) |
+| `maestro.png` | Nenad Stojkovic | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Barber_cutting_hair_with_comb._Back_view_of_young_man_in_barber_shop.jpg) |
+| `galeria-1.jpg` | Nenad Stojkovic | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Young_men_with_trendy_haircut_at_barber_shop.jpg) |
+| `galeria-2.jpg` | Alvinategyeka | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Barbershop_Ritual_03_First_Cut.jpg) |
+| `galeria-3.jpg` | Horst.Burkhardt (versión de Waldir) | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Straight_Razor_(white_background).jpg) |
+| `galeria-4.jpg` | Alvinategyeka | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Barbershop_Ritual_08_Perfecting_the_Cut.jpg) |
+| `galeria-5.jpg` | Winniepix | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Footplate_detail_on_a_barber%27s_chair_at_Tocino_(53276206113).jpg) |
+| `galeria-6.jpg` | ajay_suresh | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Hair_Clipper_-_Wahl_(51013604297).jpg) |
+
+Todas están recortadas a su medida y pasadas a blanco y negro. La versión de `galeria-3.jpg` se
+comparte con la misma licencia, CC BY-SA 3.0. `maestro.png` muestra unas manos trabajando: pon ahí el
+retrato del maestro.
 
 ## Cómo cambiarlas
 
-1. Reemplaza cada archivo por tu foto **con el mismo nombre y la misma extensión** (si el marcador es `.jpg`, tu foto debe ser `.jpg`; `maestro.png` debe ser `.png`). Las mayúsculas no importan (`HERO.JPG` vale). Si cambias una foto, actualiza también su `alt` en `src/data/barberData.ts`.
+1. Reemplaza cada archivo por tu foto **con el mismo nombre y la misma extensión** (si el archivo actual es `.jpg`, tu foto debe ser `.jpg`; `maestro.png` debe ser `.png`). Las mayúsculas no importan (`HERO.JPG` vale). Si cambias una foto, actualiza también su `alt` en `src/data/barberData.ts`.
 2. **Hero (`hero.jpg`):** el sujeto debe ir centrado, porque en el móvil la foto se recorta a lo alto.
 3. **`maestro.png`:** va recortado, con fondo transparente o blanco.
-4. `npm run placeholders` solo crea los marcadores que falten: nunca pisa tus fotos.
+4. `npm run placeholders` solo crea marcadores grises para los archivos que falten: nunca pisa una foto.
 
 **Logo:** la máquina con "MC" de la cabecera y del pie es `src/assets/brand/logo-mc.png`, en PNG con
 fondo transparente y trazos blancos, así que siempre va sobre fondo oscuro. Para cambiarlo, reemplaza ese

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { business, gallery, hero, intro, master, metrics, services, values } from '../../src/data/barberData';
+import { business, gallery, hero, intro, master, metrics, photoCredits, services, values } from '../../src/data/barberData';
 import { waMeBase } from '../../src/lib/whatsapp';
+import { SLOTS } from '../../scripts/placeholders.mjs';
 
 describe('barberData', () => {
   it('servicios', () => {
@@ -29,6 +30,17 @@ describe('barberData', () => {
     for (const p of photos) {
       expect(p.alt.trim()).not.toBe('');
       expect(p.file).toMatch(/^[a-z0-9-]+\.(jpg|png)$/);
+    }
+  });
+  it('los créditos de fotos apuntan a fotos de la web, sin repetirse y con licencia y fuente', () => {
+    const files = SLOTS.map((s: { file: string }) => s.file);
+    expect(new Set(photoCredits.map((c) => c.file)).size).toBe(photoCredits.length);
+    for (const c of photoCredits) {
+      expect(files).toContain(c.file);
+      expect(c.author.trim()).not.toBe('');
+      expect(c.license).toMatch(/^CC BY/);
+      expect(c.licenseUrl).toMatch(/^https:\/\/creativecommons\.org\/licenses\//);
+      expect(c.source).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     }
   });
 });

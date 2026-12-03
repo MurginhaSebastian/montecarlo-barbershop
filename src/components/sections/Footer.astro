@@ -2,7 +2,7 @@
 import Send from '@lucide/astro/icons/send';
 import Logo from '../ui/Logo.astro';
 import SocialLinks from '../ui/SocialLinks.astro';
-import { business } from '../../data/barberData';
+import { business, photoCredits } from '../../data/barberData';
 import { waMeBase } from '../../lib/whatsapp';
 import { formatPhone } from '../../lib/format';
 
@@ -55,5 +55,18 @@ const h = 'text-xs font-semibold uppercase tracking-[0.2em] text-muted-dark';
       <p class="py-3">© {new Date().getFullYear()} {business.name}</p>
       <a href="#inicio" class="inline-flex min-h-11 items-center hover:text-white">Volver arriba</a>
     </div>
+    {photoCredits.length > 0 && (
+      <details class="pb-6 text-xs text-muted-dark">
+        <summary class="inline-flex min-h-11 cursor-pointer items-center hover:text-white">Créditos de las fotos</summary>
+        <ul class="mt-2 space-y-1">
+          {photoCredits.map((c) => (
+            <li>
+              <a href={c.source} target="_blank" rel="noopener noreferrer" class="underline hover:text-white">{c.file}</a>: foto de {c.author},{' '}
+              <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer" class="underline hover:text-white">{c.license}</a>, recortada y en blanco y negro.
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
   </div>
 </footer>

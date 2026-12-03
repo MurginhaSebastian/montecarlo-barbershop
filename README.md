@@ -29,7 +29,7 @@ Busca la palabra `REEMPLAZAR` en ese archivo. Son estos datos provisionales:
 
 ## Las fotos
 
-Ahora hay 16 marcadores grises. Para poner tus fotos sigue **`IMAGENES.md`**: ahí está la lista, el nombre exacto de cada archivo, su proporción y su tamaño.
+Ahora hay 16 fotos de referencia en blanco y negro, sacadas de Wikimedia Commons; no son de la barbería. Para poner tus fotos sigue **`IMAGENES.md`**: ahí está la lista, el nombre exacto de cada archivo, su proporción, su tamaño y qué crédito borrar al cambiarla.
 
 ## La firma del maestro
 

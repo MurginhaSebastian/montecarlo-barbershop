@@ -1,4 +1,4 @@
-import type { Business, Metric, Photo, Service, ValueProp } from '../domain/barbershop';
+import type { Business, Metric, Photo, PhotoCredit, Service, ValueProp } from '../domain/barbershop';
 
 export const business: Business = {
   name: 'Montecarlo Barbershop',
@@ -37,7 +37,7 @@ export const hero: { eyebrow: string; titleLines: [string, string]; subtitle: st
   eyebrow: 'Tu barbero personal',
   titleLines: ['Montecarlo', 'Barbershop'],
   subtitle: `Cortes, barba y afeitado clásico en ${business.address.district}, ${business.address.city}.`,
-  photo: { file: 'hero.jpg', alt: 'Barbero perfilando el corte de un cliente en su silla' },
+  photo: { file: 'hero.jpg', alt: 'Interior de una barbería con sillas de corte y plantas, en penumbra' },
 };
 
 export const intro: {
@@ -49,11 +49,11 @@ export const intro: {
     'Aquí el corte es un oficio: medimos, marcamos las líneas y rematamos con navaja. ' +
     'Te atendemos sin prisa y de uno en uno, para que salgas con el corte que pediste.',
   collage: [
-    { file: 'intro-1.jpg', alt: 'Tijera y peine sobre el mostrador de la barbería' },
-    { file: 'intro-2.jpg', alt: 'Cliente con el cabello recién cortado frente al espejo' },
-    { file: 'intro-3.jpg', alt: 'Navaja y brocha de afeitar sobre una toalla' },
+    { file: 'intro-1.jpg', alt: 'Barbero pasando la máquina por la nuca con ayuda de un peine' },
+    { file: 'intro-2.jpg', alt: 'Máquina de cortar pelo con sus peines guía y un cepillo' },
+    { file: 'intro-3.jpg', alt: 'Barbero afeitando la barba de un cliente con navaja' },
   ],
-  side: { file: 'intro-lateral.jpg', alt: 'Interior de la barbería con las sillas de corte' },
+  side: { file: 'intro-lateral.jpg', alt: 'Barbero cortando el pelo a un cliente con tijera y peine' },
 };
 
 export const metrics: Metric[] = [ // REEMPLAZAR: confirmar las cifras
@@ -84,9 +84,9 @@ export const services: Service[] = [
 ];
 
 export const values: [ValueProp, ValueProp, ValueProp] = [
-  { title: 'Atención individual', photo: { file: 'valor-1.jpg', alt: 'Barbero atendiendo a un solo cliente' } },
-  { title: 'Equipo de calidad', photo: { file: 'valor-2.jpg', alt: 'Barberos del equipo trabajando en sus sillas' } },
-  { title: 'Asesoría gratuita', photo: { file: 'valor-3.jpg', alt: 'Barbero conversando con un cliente sobre su corte' } },
+  { title: 'Atención individual', photo: { file: 'valor-1.jpg', alt: 'Barbero recortando la barba de un cliente frente al espejo' } },
+  { title: 'Equipo de calidad', photo: { file: 'valor-2.jpg', alt: 'Barbero cortando el pelo a un cliente sentado' } },
+  { title: 'Asesoría gratuita', photo: { file: 'valor-3.jpg', alt: 'Barbero atendiendo a un cliente reflejado en el espejo' } },
 ];
 
 export const master: {
@@ -105,7 +105,7 @@ export const master: {
   ],
   quote: 'Eres tan bueno como tu último corte.',
   name: 'Nombre del maestro', // REEMPLAZAR
-  photo: { file: 'maestro.png', alt: 'Retrato del maestro barbero' },
+  photo: { file: 'maestro.png', alt: 'Manos del barbero con máquina y peine trabajando la nuca de un cliente' },
 };
 
 export const gallery: { eyebrow: string; title: string; subtitle: string; photos: Photo[] } = {
@@ -113,11 +113,32 @@ export const gallery: { eyebrow: string; title: string; subtitle: string; photos
   title: 'Nuestros trabajos y proceso.',
   subtitle: 'Cortes reales de la semana, del primer pase de máquina al último detalle con navaja.',
   photos: [
-    { file: 'galeria-1.jpg', alt: 'Degradado bajo con la línea de contorno marcada' },
-    { file: 'galeria-2.jpg', alt: 'Corte clásico con raya al costado' },
-    { file: 'galeria-3.jpg', alt: 'Barba perfilada con navaja' },
-    { file: 'galeria-4.jpg', alt: 'Fade medio con textura arriba' },
-    { file: 'galeria-5.jpg', alt: 'Barbero pasando la máquina por la nuca' },
-    { file: 'galeria-6.jpg', alt: 'Afeitado con toalla caliente sobre el rostro' },
+    { file: 'galeria-1.jpg', alt: 'Barbero cortando con máquina frente al espejo de la barbería' },
+    { file: 'galeria-2.jpg', alt: 'Cliente con capa de rayas sentado en la silla de corte' },
+    { file: 'galeria-3.jpg', alt: 'Navaja de afeitar abierta' },
+    { file: 'galeria-4.jpg', alt: 'Barbero repasando el corte de un cliente con capa de rayas' },
+    { file: 'galeria-5.jpg', alt: 'Reposapiés de hierro labrado de una silla de barbero' },
+    { file: 'galeria-6.jpg', alt: 'Máquina recortadora de acero' },
   ],
 };
+
+// REEMPLAZAR: son fotos de referencia de Wikimedia Commons. Al poner tu foto en un archivo, borra aquí
+// su entrada; las CC0 no piden atribución y no figuran. Se publican recortadas y en blanco y negro.
+export const photoCredits: PhotoCredit[] = [
+  { file: 'intro-1.jpg', author: 'Nenad Stojkovic', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    source: 'https://commons.wikimedia.org/wiki/File:Barber_cutting_hair_with_comb._Back_view_of_man_in_barber_shop.jpg' },
+  { file: 'intro-2.jpg', author: 'Casey Fleser', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    source: 'https://commons.wikimedia.org/wiki/File:M%C3%A1quina_de_cortar_pelo_o_cortapelos.jpg' },
+  { file: 'intro-3.jpg', author: 'Nenad Stojkovic', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    source: 'https://commons.wikimedia.org/wiki/File:Attractive_hairdresser_is_shaving_male_beard_with_the_knife.jpg' },
+  { file: 'maestro.png', author: 'Nenad Stojkovic', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    source: 'https://commons.wikimedia.org/wiki/File:Barber_cutting_hair_with_comb._Back_view_of_young_man_in_barber_shop.jpg' },
+  { file: 'galeria-1.jpg', author: 'Nenad Stojkovic', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    source: 'https://commons.wikimedia.org/wiki/File:Young_men_with_trendy_haircut_at_barber_shop.jpg' },
+  { file: 'galeria-3.jpg', author: 'Horst.Burkhardt (versión de Waldir)', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    source: 'https://commons.wikimedia.org/wiki/File:Straight_Razor_(white_background).jpg' },
+  { file: 'galeria-5.jpg', author: 'Winniepix', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    source: 'https://commons.wikimedia.org/wiki/File:Footplate_detail_on_a_barber%27s_chair_at_Tocino_(53276206113).jpg' },
+  { file: 'galeria-6.jpg', author: 'ajay_suresh', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    source: 'https://commons.wikimedia.org/wiki/File:Hair_Clipper_-_Wahl_(51013604297).jpg' },
+];
