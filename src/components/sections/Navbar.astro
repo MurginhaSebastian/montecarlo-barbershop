@@ -11,9 +11,9 @@ import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
 const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
 ---
 
-<header class="fixed inset-x-0 top-0 z-50 h-[var(--header-h)] bg-ink/80 text-white backdrop-blur-md">
+<header class="fixed inset-x-0 top-0 z-50 h-[var(--header-h)] border-b border-accent/40 bg-paper text-ink backdrop-blur-md">
   <div class="wrap flex h-full items-center justify-between gap-4">
-    <div data-nav-item><Logo tone="light" /></div>
+    <div data-nav-item><Logo tone="dark" /></div>
 
     <nav id="nav-principal" aria-label="Principal" class="hidden lg:block">
       <ul class="flex items-center gap-8">
@@ -31,7 +31,7 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
         <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-current" aria-hidden="true"><path d={siInstagram.path} /></svg>
       </a>
       <div data-nav-item class="ml-2 hidden sm:block">
-        <ArrowButton href={book} label="Reservar" tone="light" size="sm" external />
+        <ArrowButton href={book} label="Agendar Cita" tone="light" size="sm" external />
       </div>
       <button
         id="menu-toggle" data-nav-item type="button" aria-expanded="false" aria-controls="menu-movil"
@@ -45,7 +45,7 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
   </div>
 </header>
 
-<div id="menu-movil" hidden data-lenis-prevent class="fixed inset-0 z-40 overflow-y-auto bg-ink text-white lg:hidden">
+<div id="menu-movil" hidden data-lenis-prevent class="fixed inset-0 z-40 overflow-y-auto bg-paper text-ink lg:hidden">
   <div class="wrap flex min-h-full flex-col justify-center gap-8 pb-10 pt-[calc(var(--header-h)+16px)]">
     <nav aria-label="Menú">
       <ul class="flex flex-col">
@@ -57,6 +57,6 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
       </ul>
     </nav>
     <div data-nav-item><ArrowButton href={book} label="Reservar cita" tone="light" external /></div>
-    <SocialLinks tone="light" class="-ml-3" />
+    <SocialLinks tone="dark" class="-ml-3" />
   </div>
 </div>

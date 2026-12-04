@@ -14,7 +14,7 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
     <p class="mx-auto mt-6 max-w-xl text-center text-base text-muted">{gallery.subtitle}</p>
     <div data-reveal-group class="mt-12 grid grid-cols-2 gap-3 lg:mt-16 lg:grid-cols-3 lg:gap-6">
       {gallery.photos.map((p) => (
-        <div data-reveal class="group aspect-square overflow-hidden">
+        <div data-reveal class="border border-transparent hover:border-accent group aspect-square overflow-hidden">
           <Photo photo={p} widths={[320, 480, 720, 960]} sizes="(min-width: 1024px) 33vw, 50vw"
             class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         </div>

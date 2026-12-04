@@ -10,25 +10,27 @@ import { formatPhone } from '../../lib/format';
 const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
 ---
 
-<section id="inicio" class="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-ink text-white">
-  <div data-hero-bg class="absolute inset-0">
+<section id="inicio" class="relative isolate overflow-hidden bg-paper text-ink">
+  <div class="hero-composition wrap">
+  <div class="hero-arch"><div data-hero-bg class="h-full">
     <Photo photo={hero.photo} widths={[640, 960, 1280, 1920, 2400]} sizes="100vw" class="h-full w-full object-cover" eager />
-    <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/70"></div>
+  </div>
   </div>
 
-  <div class="wrap relative z-10 w-full min-w-0 flex flex-col items-center pb-28 pt-[calc(var(--header-h)+32px)] text-center">
+  <div class="hero-copy relative z-10 min-w-0">
     <p data-hero-fade class="text-xs uppercase tracking-[0.2em]">{hero.eyebrow}</p>
-    <h1 class="mt-5 w-full text-[clamp(2rem,10.5vw,7.5rem)] leading-[0.95]">
+    <h1 class="mt-5 w-full text-[clamp(2rem,5.5vw,5rem)] leading-[0.95]">
       {hero.titleLines.map((line, i) => (
-        <>{i > 0 && ' '}<span class="block overflow-hidden"><span data-hero-line class:list={['block', i === 1 && 'text-accent']}>{line}</span></span></>
+        <>{i > 0 && ' '}<span class="block overflow-hidden"><span data-hero-line class="block">{line}</span></span></>
       ))}
     </h1>
-    <p data-hero-fade class="mt-6 max-w-md text-sm text-white/85 sm:text-base">{hero.subtitle}</p>
+    <p data-hero-fade class="mt-6 max-w-md text-sm text-muted sm:text-base">{hero.subtitle}</p>
     <div data-hero-fade class="mt-8">
-      <ArrowButton href={book} label="Reservar cita" tone="light" external />
+      <ArrowButton href={book} label="Reservar por WhatsApp" tone="light" external />
     </div>
   </div>
 
+  </div>
   <div data-hero-fade class="absolute bottom-0 left-6 z-10 hidden h-16 items-center sm:flex lg:left-8">
     <a href={waMeBase(business.whatsapp)} target="_blank" rel="noopener noreferrer"
        class="flex min-h-11 items-center gap-2 text-sm font-medium">
@@ -37,7 +39,7 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
     </a>
   </div>
   <div data-hero-fade class="absolute bottom-0 right-3 z-10 hidden h-16 items-center sm:flex lg:right-5">
-    <SocialLinks tone="light" />
+    <SocialLinks tone="dark" />
   </div>
 
   <div data-hero-fade class="absolute bottom-0 left-1/2 z-10 -translate-x-1/2">

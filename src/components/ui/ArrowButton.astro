@@ -19,7 +19,7 @@ const tones = {
   rel={external ? 'noopener noreferrer' : undefined}
   class:list={[
     'group inline-flex h-12 items-stretch border text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-300 active:scale-[0.98]',
-    tones[tone],
+    href.startsWith('https://wa.me/') ? 'bg-booking border-booking text-paper hover:brightness-90' : tones[tone],
   ]}
 >
   <span class:list={['flex items-center', size === 'sm' ? 'px-4' : 'px-6 sm:px-8']}>{label}</span>

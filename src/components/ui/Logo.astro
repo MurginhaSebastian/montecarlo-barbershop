@@ -6,11 +6,11 @@ interface Props { tone: 'light' | 'dark' }
 const { tone } = Astro.props;
 ---
 
-<a href="#inicio" aria-label="Montecarlo Barbershop, ir al inicio" class:list={['flex min-h-11 items-center gap-3', tone === 'light' ? 'text-white' : 'text-ink']}>
+<a href="#inicio" aria-label="Montecarlo Barbershop, ir al inicio" class:list={['flex min-h-11 items-center gap-3', tone === 'light' ? 'text-paper' : 'text-ink']}>
   <!-- La máquina tiene trazos blancos: necesita fondo oscuro. -->
-  <Image src={mark} alt="" height={52} densities={[1, 2]} loading="eager" class="h-11 w-auto lg:h-[52px]" />
+  <Image src={mark} alt="" height={52} densities={[1, 2]} loading="eager" class="bg-ink rounded-sm p-1 h-11 w-auto lg:h-[52px]" />
   <span class="leading-none">
     <span class="block font-display text-base font-bold uppercase tracking-[-0.01em] sm:text-lg">Montecarlo</span>
-    <span class="mt-1 block text-[10px] font-semibold uppercase tracking-[0.3em] text-accent">Barbershop</span>
+    <span class="mt-1 block text-[10px] font-semibold uppercase tracking-[0.3em]">Barbershop</span>
   </span>
 </a>

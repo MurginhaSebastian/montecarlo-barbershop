@@ -1,16 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  /* Paleta "Clásica moderna". El azul no va en texto pequeño sobre fondo oscuro (3.8:1): solo
-     en titulares grandes, iconos, líneas y rellenos con texto blanco (5.2:1). */
-  --color-ink: #0b0b0b;
-  --color-graphite: #1f1f1f;
-  --color-accent: #2563eb;
-  --color-paper: #ffffff;
-  --color-mist: #e5e7eb;
-  --color-muted: #5c5c5c;
-  --color-muted-dark: #a3a3a3;
-  --font-display: "Syne Variable", sans-serif;
+  --color-ink: #0A192F;
+  --color-graphite: #0A192F;
+  --color-accent: #C5A059;
+  --color-booking: #C8102E;
+  --color-paper: #FAF8F5;
+  --color-mist: #EAE5DC;
+  --color-muted: #5A6577;
+  --color-muted-dark: #EAE5DC;
+  --font-display: "Playfair Display Variable", Georgia, serif;
   --font-sans: "Plus Jakarta Sans Variable", sans-serif;
 }
 
@@ -32,10 +31,23 @@ body { font-family: var(--font-sans); font-size: 16px; background: var(--color-p
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: -0.01em; }
 
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-::selection { background: var(--color-accent); color: #fff; }
+::selection { background: var(--color-ink); color: var(--color-paper); }
 
 .js-anim [data-hero-line], .js-anim [data-hero-fade], .js-anim [data-nav-item] { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+.hero-composition { display:grid; align-items:center; gap:2rem; padding-top:calc(var(--header-h) + 3rem); padding-bottom:6rem; }
+.hero-copy { grid-row:1; }
+.hero-arch { height:clamp(19rem,48vw,36rem); border:1px solid var(--color-accent); padding:8px; border-radius:9999px 9999px 0 0; }
+.hero-arch > div { border-radius:inherit; overflow:hidden; }
+.hero-arch img { filter:sepia(.28); }
+.hero-copy > p:first-child::before { content:"◆"; color:var(--color-accent); margin-right:.75rem; }
+footer svg { color:var(--color-accent); }
+@media(min-width:768px) {
+ .hero-composition { grid-template-columns:1.2fr 1fr; min-height:94svh; }
+ .hero-copy { grid-column:1; }
+ .hero-arch { grid-column:2; grid-row:1; }
 }
