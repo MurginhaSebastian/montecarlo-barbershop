@@ -1,0 +1,20 @@
+---
+interface Props { coast: boolean }
+const { coast } = Astro.props;
+---
+<svg viewBox="0 0 160 300" aria-hidden="true" class:list={['absolute z-0 w-full opacity-20 pointer-events-none hidden lg:block', coast ? 'right-0 top-1/3' : 'left-0 top-1/4']} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  {coast ? <>
+    <path d="M10 184 Q25 129 18 66 Q34 119 18 184 M17 67 Q-4 43 -15 60 Q3 54 17 67 Q-6 60 -9 90 Q1 70 17 67 Q33 36 52 54 Q32 52 17 67 Q55 55 64 89 Q42 71 17 67 Q34 79 36 106 Q25 84 17 67 Q11 40 1 32"/>
+    <path d="M39 176 Q47 145 41 112 M41 113 Q23 93 18 108 Q31 101 41 113 Q54 88 70 97 Q56 99 41 113 Q63 102 74 123 Q59 114 41 113"/>
+    <path d="M0 186 Q25 175 46 183 T99 183 T160 177 M15 211 Q42 216 50 232 Q86 241 132 228 L151 208 Q97 225 15 211 Z M38 213 L53 201 L94 201 L103 211 M60 201 L71 190 H84 L93 201 M76 189 V162 L89 168 L76 170 M101 210 L136 205 M43 226 Q87 237 135 221"/>
+    {[246,258,274].map((y,i) => <path transform={`translate(${i * 5} ${y})`} d="M-10 0 Q11 -5 30 0 T68 0 M81 1 Q104 -4 127 0 T163 -1"/>)}
+  </> : <>
+    {[2,106].map(x => <g transform={`translate(${x} 0)`}>
+      <path d="M0 258 V143 H50 V258 M-2 143 H52 L47 135 H4 Z M6 134 V113 H43 V134 M5 113 Q4 98 14 87 Q23 78 25 65 Q28 79 37 87 Q47 98 45 113 Z M25 65 V47 M20 61 H30 M16 111 Q13 90 25 71 Q37 93 33 111 M4 116 H46 M2 151 H48"/>
+      {[9,28].map(x => <path transform={`translate(${x} 0)`} d="M0 134 V124 A5 7 0 0 1 10 124 V134 M0 187 V166 A6 9 0 0 1 12 166 V187 Z"/>)}
+    </g>)}
+    <path d="M49 180 L80 150 L111 180 Z M54 181 H106 M55 174 V159 L79 137 L104 159 V173 M8 197 H151 M4 202 H156 M2 260 H158 M0 265 H160 M0 272 H160"/>
+    <circle cx="80" cy="167" r="6"/><path d="M80 162 V167 L84 169"/>
+    {[8,37,66,95,124].map(x => <g transform={`translate(${x} 0)`}><path d="M0 257 V224 A12 18 0 0 1 24 224 V257 M4 256 V225 A8 13 0 0 1 20 225 V256 M-2 228 H5 M20 228 H26 M-2 252 H5 M20 252 H26"/></g>)}
+  </>}
+</svg>

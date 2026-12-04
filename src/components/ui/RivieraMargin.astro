@@ -1,10 +1,12 @@
 ---
+import RivieraEngraving from './RivieraEngraving.astro';
 interface Props { coast?: boolean }
 const { coast = false } = Astro.props;
 const id = coast ? 'razor' : 'shears';
 ---
 <div data-riviera aria-hidden="true" class:list={['riviera-margin absolute top-0 bottom-0 hidden xl:block pointer-events-none select-none overflow-hidden', coast ? 'right-0' : 'left-0']}>
   <div data-riviera-photo class:list={['photo absolute inset-x-0 top-48 z-0 aspect-[1/2] opacity-[0.18]', coast && 'coast']}></div>
+  <RivieraEngraving coast={coast} />
   <svg data-riviera-tool viewBox="0 0 100 230" class="relative z-10 mt-24 w-full drop-shadow-xl" fill={`url(#${id})`} stroke="#967840" stroke-width="1">
     <defs><linearGradient id={id}><stop stop-color="#9a7841"/><stop offset=".27" stop-color="#faf8f5"/><stop offset=".55" stop-color="#c5a059"/><stop offset="1" stop-color="#977541"/></linearGradient></defs>
     {coast ? <g transform="rotate(12 50 100)"><path d="M61 115 L52 17 Q53 6 61 10 L72 99 Z"/><path d="M67 101 Q73 98 76 106 L48 214 Q45 221 38 215 L60 110 Z" fill="#eae5dc"/><path d="M66 120 L58 146 60 155 49 181" fill="none" opacity=".4"/><circle cx="66" cy="110" r="2"/></g> : <g transform="rotate(18 50 115)"><path d="M43 140 L36 12 Q46 28 54 105 L68 151 61 155 Z M37 149 L50 105 71 14 Q73 38 59 108 L45 154 Z"/><g fill="none" stroke={`url(#${id})`} stroke-width="6"><ellipse cx="32" cy="171" rx="16" ry="24"/><ellipse cx="71" cy="174" rx="16" ry="23"/><path d="M80 193 Q83 205 93 204"/></g><circle cx="52" cy="109" r="3"/></g>}
