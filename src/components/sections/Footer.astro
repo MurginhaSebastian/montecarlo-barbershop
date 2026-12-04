@@ -1,4 +1,5 @@
 ---
+import RivieraEngraving from "../ui/RivieraEngraving.astro";
 import Send from '@lucide/astro/icons/send';
 import Logo from '../ui/Logo.astro';
 import SocialLinks from '../ui/SocialLinks.astro';
@@ -10,8 +11,9 @@ const { address } = business;
 const h = 'text-xs font-semibold uppercase tracking-[0.2em] text-muted-dark';
 ---
 
-<footer id="contacto" class="bg-ink pt-20 text-paper">
-  <div class="wrap">
+<footer id="contacto" class="relative isolate overflow-hidden bg-ink pt-20 text-paper">
+  <RivieraEngraving scene="harbor" />
+  <div class="relative wrap">
     <div class="grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
       <div>
         <Logo tone="light" />

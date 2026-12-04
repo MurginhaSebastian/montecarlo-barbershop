@@ -1,4 +1,5 @@
 ---
+import RivieraEngraving from "../ui/RivieraEngraving.astro";
 import Photo from '../ui/Photo.astro';
 import ArrowButton from '../ui/ArrowButton.astro';
 import { business, intro, metrics } from '../../data/barberData';
@@ -10,8 +11,9 @@ const widths = [400, 600, 900, 1200];
 const frame = 'absolute overflow-hidden bg-mist';
 ---
 
-<section id="nosotros" class="bg-paper py-24 text-ink lg:py-32">
-  <div class="wrap">
+<section id="nosotros" class="relative isolate overflow-hidden bg-paper py-24 text-ink lg:py-32">
+  <RivieraEngraving scene="facade" />
+  <div class="relative wrap">
     <div class="grid items-center gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
       <div class="text-center md:order-2 lg:order-none lg:col-span-5 lg:col-start-5 lg:row-start-1">
         <p class="text-xs uppercase tracking-[0.2em] text-muted">{intro.eyebrow}</p>

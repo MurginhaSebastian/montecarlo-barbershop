@@ -1,4 +1,5 @@
 ---
+import RivieraEngraving from "../ui/RivieraEngraving.astro";
 import Photo from '../ui/Photo.astro';
 import ArrowButton from '../ui/ArrowButton.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
@@ -10,8 +11,9 @@ import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
 const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
 ---
 
-<section id="maestro" class="overflow-x-clip bg-mist pt-24 text-ink">
-  <div class="wrap">
+<section id="maestro" class="relative isolate overflow-hidden overflow-x-clip bg-mist pt-24 text-ink">
+  <RivieraEngraving scene="terrace" />
+  <div class="relative wrap">
     <div class="grid items-end gap-12 lg:grid-cols-2 lg:gap-8">
       <div class="lg:pb-24">
         <SectionHeading eyebrow={master.eyebrow} title={master.title} tone="dark" />

@@ -1,4 +1,5 @@
 ---
+import RivieraEngraving from "../ui/RivieraEngraving.astro";
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import SectionHeading from '../ui/SectionHeading.astro';
 import ServiceIcon from '../ui/ServiceIcon.astro';
@@ -7,8 +8,9 @@ import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
 import { formatPrice } from '../../lib/format';
 ---
 
-<section id="servicios" class="bg-paper py-24 text-ink lg:py-32">
-  <div class="wrap">
+<section id="servicios" class="relative isolate overflow-hidden bg-paper py-24 text-ink lg:py-32">
+  <RivieraEngraving scene="arcade" />
+  <div class="relative wrap">
     <SectionHeading eyebrow="Carta de servicios" title="Servicios y precios." tone="dark" />
     <div data-reveal-group class="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {services.map((s) => (

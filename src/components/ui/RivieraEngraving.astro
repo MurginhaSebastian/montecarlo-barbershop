@@ -1,13 +1,34 @@
 ---
-interface Props { coast: boolean }
-const { coast } = Astro.props;
+interface Props { scene: 'casino' | 'coast' | 'facade' | 'arcade' | 'terrace' | 'harbor' }
+const { scene } = Astro.props;
+const coast = scene === 'coast' || scene === 'harbor';
+const viewBox = coast ? '0 30 290 220' : scene === 'casino' ? '-8 35 280 245' : '0 0 360 150';
 ---
-<svg viewBox={coast ? "0 30 290 220" : "-8 35 280 245"} aria-hidden="true" class:list={['engraving absolute z-0 pointer-events-none hidden lg:block', coast ? 'coast' : 'casino']} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" fill="none">
+<svg viewBox={viewBox} data-engraving={scene} aria-hidden="true" class:list={['engraving absolute z-0 pointer-events-none hidden lg:block', scene]} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" fill="none">
   {coast ? <>
+    <path transform="translate(112 -40)" d="M0 186 Q25 175 46 183 T99 183 T160 177 M15 211 Q42 216 50 232 Q86 241 132 228 L151 208 Q97 225 15 211 Z M38 213 L53 201 L94 201 L103 211 M60 201 L71 190 H84 L93 201 M76 189 V162 L89 168 L76 170 M101 210 L136 205 M43 226 Q87 237 135 221"/>
     <path d="M10 184 Q25 129 18 66 Q34 119 18 184 M17 67 Q-4 43 -15 60 Q3 54 17 67 Q-6 60 -9 90 Q1 70 17 67 Q33 36 52 54 Q32 52 17 67 Q55 55 64 89 Q42 71 17 67 Q34 79 36 106 Q25 84 17 67 Q11 40 1 32"/>
     <path d="M39 176 Q47 145 41 112 M41 113 Q23 93 18 108 Q31 101 41 113 Q54 88 70 97 Q56 99 41 113 Q63 102 74 123 Q59 114 41 113"/>
-    <path transform="translate(112 -40)" d="M0 186 Q25 175 46 183 T99 183 T160 177 M15 211 Q42 216 50 232 Q86 241 132 228 L151 208 Q97 225 15 211 Z M38 213 L53 201 L94 201 L103 211 M60 201 L71 190 H84 L93 201 M76 189 V162 L89 168 L76 170 M101 210 L136 205 M43 226 Q87 237 135 221"/>
+
     {[202,215,228].map((y,i) => <path transform={`translate(${i * 5} ${y})`} d="M2 0 Q25 -5 46 0 T90 0 M125 1 Q150 -4 170 0 T210 -1 T264 0"/>)}
+  </> : scene === 'facade' ? <>
+    <path d="M8 142 H352 M22 139 V53 H336 V139 M14 53 L31 38 H324 L344 53 Z M28 37 L44 21 H311 L327 37 M38 23 H317"/>
+    {[38,96,154,212,270].map(x => <g transform={`translate(${x} 0)`}>
+      <path d="M0 135 V110 Q16 86 32 110 V135 M3 82 V65 Q16 52 29 65 V82 M-3 82 H35 V90 H-3 Z M4 84 V89 M12 84 V89 M20 84 V89 M28 84 V89"/>
+      <path d="M-4 109 L1 99 H31 L37 109 Q32 115 27 109 Q22 115 17 109 Q12 115 7 109 Q2 115 -4 109"/>
+    </g>)}
+    <path d="M10 145 H350 M16 94 H342 M20 57 H336"/>
+  </> : scene === 'arcade' ? <>
+    <path d="M5 128 H355 M9 121 H351 M9 28 H351 L342 19 H18 Z M9 34 H351"/>
+    {[15,70,125,180,235,290].map(x => <g transform={`translate(${x} 0)`}>
+      <path d="M0 120 V77 A25 34 0 0 1 50 77 V120 M5 120 V78 A20 29 0 0 1 45 78 V120 M-3 79 H8 M43 79 H53 M-3 116 H8 M43 116 H53"/>
+      <path d="M19 43 L22 34 H28 L31 43 Z"/>
+    </g>)}
+    <path d="M1 132 H359"/>
+  </> : scene === 'terrace' ? <>
+    <path d="M2 94 H354 V100 H2 Z M2 139 H354 M4 144 H358 M282 93 V42 H288 V93 M277 41 H293 L300 17 H270 Z M267 17 L285 5 L304 17 Z M285 5 V1"/>
+    {[12,42,72,102,132,162,192,222,252,282,312].map(x => <path transform={`translate(${x} 0)`} d="M0 102 H17 Q9 111 14 117 Q20 125 12 133 L16 137 H1 L5 133 Q-3 125 3 117 Q8 111 0 102 Z"/>)}
+    <path d="M278 20 L282 38 M291 20 L288 38 M275 45 H295"/>
   </> : <>
     {[2,208].map(x => <g transform={`translate(${x} 0)`}>
       <path d="M0 258 V143 H50 V258 M-2 143 H52 L47 135 H4 Z M6 134 V113 H43 V134 M5 113 Q4 98 14 87 Q23 78 25 65 Q28 79 37 87 Q47 98 45 113 Z M25 65 V47 M20 61 H30 M16 111 Q13 90 25 71 Q37 93 33 111 M4 116 H46 M2 151 H48"/>
@@ -23,5 +44,9 @@ const { coast } = Astro.props;
   .engraving { opacity:.36; }
   .casino { width:clamp(420px,46vw,760px); left:9%; bottom:8%; mask-image:linear-gradient(90deg,#000a,black 58%); }
   .coast { width:clamp(360px,38vw,620px); right:0; top:0; height:auto; }
+  .facade { width:clamp(230px,29vw,460px); bottom:17%; left:2%; }
+  .arcade { width:clamp(260px,34vw,510px); right:12%; top:1.5rem; }
+  .terrace { width:clamp(220px,25vw,400px); top:0; left:0; }
+  .harbor { width:200px; bottom:1rem; right:1%; opacity:.24; }
 </style>
 
