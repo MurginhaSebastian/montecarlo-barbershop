@@ -77,20 +77,20 @@ function parallax() {
 }
 
 function marginParallax() {
-  const layers = all('[data-riviera]').map(margin => ({
-    margin,
-    photo: margin.querySelector<HTMLElement>('[data-riviera-photo]')!,
-    tool: margin.querySelector<HTMLElement>('[data-riviera-tool]')!,
+  const hero = document.getElementById('inicio');
+  if (!hero) return;
+  const motion = { shears: [28, 10, -15], razor: [38, -15, 10], clipper: [22, 5, -5] } as const;
+  const layers = all('[data-riviera-tool]', hero).map(tool => ({
+    tool,
+    range: motion[tool.dataset.rivieraTool as keyof typeof motion],
   }));
   let frame = 0;
   function update() {
     frame = 0;
-    for (const { margin, photo, tool } of layers) {
-      const { top, height } = margin.getBoundingClientRect();
-      const progress = gsap.utils.clamp(0, 1, (innerHeight - top) / (height + innerHeight));
-      const phase = 2 * progress - 1;
-      photo.style.transform = `translateY(${18 * phase}px) rotate(${phase}deg)`;
-      tool.style.transform = `translateY(${-32 * phase}px) rotate(${10 - 25 * progress}deg)`;
+    const { top, height } = hero!.getBoundingClientRect();
+    const progress = gsap.utils.clamp(0, 1, -top / height);
+    for (const { tool, range: [travel, start, end] } of layers) {
+      tool.style.transform = `translateY(${-travel * progress}px) rotate(${start + (end - start) * progress}deg)`;
     }
   }
   function schedule() {
@@ -103,8 +103,7 @@ function marginParallax() {
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', schedule);
     cancelAnimationFrame(frame);
-    for (const { photo, tool } of layers) {
-      photo.style.removeProperty('transform');
+    for (const { tool } of layers) {
       tool.style.removeProperty('transform');
     }
   };

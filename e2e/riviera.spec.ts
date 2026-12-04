@@ -1,41 +1,41 @@
 import { test, expect } from '@playwright/test';
 
-for (const width of [390, 1023, 1024, 1279, 1280, 1440]) {
-  test(`fotografías laterales a ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    const photos: string[] = [];
-    page.on('response', response => {
-      if (/\/(casino|puerto)[.\w-]*\.webp/.test(response.url()) && response.ok()) photos.push(response.url());
-    });
+for (const [width,height] of [[390,844],[1023,768],[1024,768],[1280,720],[1440,900]]) {
+  test(`decoración de portada a ${width}px`, async ({ page }, info) => {
+    await page.setViewportSize({width,height});
     await page.goto('/');
-    const margin = page.locator('[data-riviera]').first();
+    const tools = page.locator('#inicio [data-riviera-tool]');
+    await expect(tools).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const cta = page.locator('#inicio [data-magnetic]');
+    await cta.click({trial:true});
     if (width < 1024) {
-      await expect(margin).toBeHidden();
-      expect(photos).toHaveLength(0);
-      await page.locator('#inicio [data-magnetic]').click({ trial: true });
+      for (const tool of await tools.all()) await expect(tool).toBeHidden();
+      await expect(page.locator('#inicio .engraving')).toBeHidden();
       return;
     }
-    await expect(margin).toBeVisible();
-    await expect.poll(() => new Set(photos).size).toBe(2);
-    await page.screenshot({ path: test.info().outputPath('inicio.png') });
-    const photo = margin.locator('[data-riviera-photo]');
-    const tool = margin.locator('[data-riviera-tool]');
-    const offset = (element: typeof photo) => element.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42);
-    const photoStart = await offset(photo);
-    await expect(tool.locator('svg')).toHaveCSS('animation-name', 'levitate');
-    const toolStart = await offset(tool);
-    await page.evaluate(() => window.scrollTo({ top: 550, behavior: 'instant' }));
-    await expect.poll(() => offset(photo)).toBeGreaterThan(photoStart);
-    await expect.poll(() => offset(tool)).toBeLessThan(toolStart);
-    await page.locator('#maestro').scrollIntoViewIfNeeded();
-    await page.screenshot({ path: test.info().outputPath('maestro.png') });
-    await page.setViewportSize({ width: 1023, height: 900 });
-    await expect(photo).toHaveCSS('transform', 'none');
-    await page.setViewportSize({ width, height: 900 });
-    await expect(photo).not.toHaveCSS('transform', 'none');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(photo).toHaveCSS('transform', 'none');
-    await expect(tool).toHaveCSS('transform', 'none');
-    await expect(tool.locator('svg')).toHaveCSS('animation-name', 'none');
+    await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+    await expect(page.locator('#inicio [data-hero-bg]')).toHaveCSS('transform','none');
+    const before = [];
+    for (const tool of await tools.all()) {
+      await expect(tool).toBeInViewport({ratio:0.8});
+      before.push(await tool.evaluate(el => (el as HTMLElement).style.transform));
+    }
+    await page.screenshot({path:info.outputPath('inicio.png')});
+    await page.evaluate(() => window.scrollTo({top:innerHeight/2,behavior:'instant'}));
+    for (const [i,tool] of (await tools.all()).entries()) {
+      await expect.poll(() => tool.evaluate(el => (el as HTMLElement).style.transform)).not.toBe(before[i]);
+    }
+    await page.screenshot({path:info.outputPath('scroll.png')});
+    await page.setViewportSize({width:1023,height});
+    await expect(tools.first()).toBeHidden();
+    await page.setViewportSize({width,height});
+    await expect(tools.first()).not.toHaveCSS('transform','none');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    for (const tool of await tools.all()) {
+      await expect(tool).toHaveCSS('transform','none');
+      await expect(tool.locator('svg')).toHaveCSS('animation-name','none');
+    }
   });
 }
+

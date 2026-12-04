@@ -46,7 +46,9 @@ const metal = kind + "-gold";
   .clipper { left:0; bottom:76px; }
 
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    .tool { animation: levitate 7s ease-in-out infinite alternate; }
-    @keyframes levitate { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+    .razor { --cycle:9s; }
+    .clipper { --cycle:8s; }
+    .tool { animation: levitate var(--cycle,7s) ease-in-out infinite; }
+    @keyframes levitate { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
   }
 </style>

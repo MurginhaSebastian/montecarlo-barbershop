@@ -2,12 +2,12 @@
 interface Props { coast: boolean }
 const { coast } = Astro.props;
 ---
-<svg viewBox={coast ? "0 38 164 245" : "-8 35 280 245"} aria-hidden="true" class:list={['engraving absolute z-0 pointer-events-none hidden lg:block', coast ? 'coast' : 'casino']} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" fill="none">
+<svg viewBox={coast ? "0 30 290 220" : "-8 35 280 245"} aria-hidden="true" class:list={['engraving absolute z-0 pointer-events-none hidden lg:block', coast ? 'coast' : 'casino']} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" fill="none">
   {coast ? <>
     <path d="M10 184 Q25 129 18 66 Q34 119 18 184 M17 67 Q-4 43 -15 60 Q3 54 17 67 Q-6 60 -9 90 Q1 70 17 67 Q33 36 52 54 Q32 52 17 67 Q55 55 64 89 Q42 71 17 67 Q34 79 36 106 Q25 84 17 67 Q11 40 1 32"/>
     <path d="M39 176 Q47 145 41 112 M41 113 Q23 93 18 108 Q31 101 41 113 Q54 88 70 97 Q56 99 41 113 Q63 102 74 123 Q59 114 41 113"/>
-    <path d="M0 186 Q25 175 46 183 T99 183 T160 177 M15 211 Q42 216 50 232 Q86 241 132 228 L151 208 Q97 225 15 211 Z M38 213 L53 201 L94 201 L103 211 M60 201 L71 190 H84 L93 201 M76 189 V162 L89 168 L76 170 M101 210 L136 205 M43 226 Q87 237 135 221"/>
-    {[246,258,274].map((y,i) => <path transform={`translate(${i * 5} ${y})`} d="M-10 0 Q11 -5 30 0 T68 0 M81 1 Q104 -4 127 0 T163 -1"/>)}
+    <path transform="translate(112 -40)" d="M0 186 Q25 175 46 183 T99 183 T160 177 M15 211 Q42 216 50 232 Q86 241 132 228 L151 208 Q97 225 15 211 Z M38 213 L53 201 L94 201 L103 211 M60 201 L71 190 H84 L93 201 M76 189 V162 L89 168 L76 170 M101 210 L136 205 M43 226 Q87 237 135 221"/>
+    {[202,215,228].map((y,i) => <path transform={`translate(${i * 5} ${y})`} d="M2 0 Q25 -5 46 0 T90 0 M125 1 Q150 -4 170 0 T210 -1 T264 0"/>)}
   </> : <>
     {[2,208].map(x => <g transform={`translate(${x} 0)`}>
       <path d="M0 258 V143 H50 V258 M-2 143 H52 L47 135 H4 Z M6 134 V113 H43 V134 M5 113 Q4 98 14 87 Q23 78 25 65 Q28 79 37 87 Q47 98 45 113 Z M25 65 V47 M20 61 H30 M16 111 Q13 90 25 71 Q37 93 33 111 M4 116 H46 M2 151 H48"/>
@@ -21,6 +21,7 @@ const { coast } = Astro.props;
 
 <style>
   .engraving { opacity:.36; }
-  .casino { width:clamp(420px,46vw,760px); left:18%; bottom:8%; mask-image:linear-gradient(90deg,#0006,black 58%); }
-  .coast { width:clamp(360px,38vw,620px); right:-2%; top:0; height:100%; }
+  .casino { width:clamp(420px,46vw,760px); left:9%; bottom:8%; mask-image:linear-gradient(90deg,#000a,black 58%); }
+  .coast { width:clamp(360px,38vw,620px); right:0; top:0; height:auto; }
 </style>
+
