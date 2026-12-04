@@ -57,3 +57,10 @@ Si una foto tiene otro nombre u otra extensión, la web avisa con el error `Falt
 | `maestro.png` | Retrato del maestro | 4:5 | 1200×1500 |
 | `galeria-1.jpg` a `galeria-6.jpg` | Galería | 1:1 | 1000×1000 |
 | `og.jpg` | Imagen al compartir el enlace | 1200:630 | 1200×630 |
+
+## Fotografías de los márgenes
+
+Recortes verticales de escritorio, distribuidos bajo la [licencia de Unsplash](https://unsplash.com/license).
+
+- Casino de Montecarlo — [Wyatt Simpson](https://unsplash.com/photos/a-beautiful-building-with-architectural-details-wmhNUTUU8Y0).
+- Yates en Port Hercule — [Rachel C](https://unsplash.com/photos/luxurious-yachts-docked-in-a-beautiful-harbor-G5GNy-W2CN0).
