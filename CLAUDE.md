@@ -21,7 +21,7 @@ Capas con dependencias hacia dentro: `components → data / lib → domain`. `sr
 - **Imágenes**: viven en `src/assets/images/` y solo se usan con `photoSrc()` (`src/lib/images.ts`) y `components/ui/Photo.astro` (`<Picture>` avif/webp). `public/` solo tiene `favicon.svg`. La lista y medidas están en `IMAGENES.md`. `scripts/placeholders.mjs` **nunca pisa** una foto existente; no usar `force` sobre fotos reales.
 - **Logo**: `src/assets/brand/logo-mc.png` va fuera de los slots y se importa directamente con `<Image>` en `Logo.astro`. Sus trazos son blancos, así que solo funciona sobre fondo oscuro.
 - **Créditos**: las fotos actuales son de referencia (Wikimedia Commons). Al reemplazar una, borra su entrada en `photoCredits` (`barberData.ts`); el pie los muestra.
-- **Paleta**: `ink` #0B0B0B, `graphite` #1F1F1F, `accent` #2563EB, `mist` #E5E7EB y `paper` #FFF. `accent` nunca va como texto pequeño sobre `ink` ni `graphite` (3.8:1 y 3.2:1); sirve para titulares grandes, iconos, líneas y rellenos con texto blanco.
+- **Paleta Riviera de Día**: crema y arena para superficies, marino para títulos y pie, pizarra para detalles, oro decorativo y rojo para reservas.
 - **Contrato de atributos `data-*`** entre marcado y scripts (`src/scripts/*`, punto de entrada único `main.ts`): la tabla está en `docs/superpowers/plans/2026-11-30-montecarlo-landing.md`. Si cambias un atributo, cambia marcado, script y e2e a la vez.
 - Datos provisionales marcados con `// REEMPLAZAR` en `barberData.ts`.
 

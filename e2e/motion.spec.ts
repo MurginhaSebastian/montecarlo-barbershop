@@ -71,7 +71,7 @@ test('un ancla inválida o mal codificada no lanza errores', async ({ page }) =>
 
 test('los enlaces de reserva del catálogo están en el árbol de accesibilidad desde la carga', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: /por WhatsApp$/ })).toHaveCount(8);
+  await expect(page.locator('#servicios').getByRole('link', { name: /por WhatsApp$/ })).toHaveCount(8);
 });
 test('Tab desde el CTA de Intro llega al primer enlace de reserva', async ({ page }) => {
   await page.goto('/');
@@ -85,3 +85,4 @@ test('el CTA del hero es visible antes de 2,5 s', async ({ page }) => {
   await expect.poll(() => page.locator('#inicio [data-magnetic]').evaluate(e => getComputedStyle(e.closest('[data-hero-fade]')!).opacity), { timeout: 2500 }).toBe('1');
   expect(Date.now() - t0).toBeLessThan(2600);
 });
+
