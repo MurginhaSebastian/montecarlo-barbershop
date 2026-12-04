@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/sections/Navbar.astro';
-import RivieraMargin from '../components/ui/RivieraMargin.astro';
 import Hero from '../components/sections/Hero.astro';
 import Intro from '../components/sections/Intro.astro';
 import Services from '../components/sections/Services.astro';
@@ -15,11 +14,11 @@ import { seo } from '../data/barberData';
 <BaseLayout title={seo.title} description={seo.description}>
   <Navbar />
   <main id="contenido">
-    <div class="relative isolate"><RivieraMargin /><Hero />
+    <div class="relative isolate"><Hero />
     <Intro /></div>
     <Services />
     <Values />
-    <div class="relative isolate"><RivieraMargin coast /><Master />
+    <div class="relative isolate"><Master />
     <Gallery /></div>
   </main>
   <Footer />
