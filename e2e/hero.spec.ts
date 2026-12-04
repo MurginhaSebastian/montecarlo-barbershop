@@ -5,7 +5,7 @@ import { buildWhatsAppUrl, bookingMessage } from '../src/lib/whatsapp';
 test('la portada muestra el nombre y reserva por WhatsApp', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText(/montecarlo\s+barbershop/i);
-  const cta = page.locator('#inicio').getByRole('link', { name: /reservar cita/i });
+  const cta = page.locator('#inicio').getByRole('link', { name: /reservar por whatsapp/i });
   expect(await cta.getAttribute('href')).toBe(buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name)));
   await expect(cta).toHaveAttribute('target', '_blank');
 });
@@ -21,3 +21,4 @@ test('head con descripción, og:image y datos estructurados', async ({ page }) =
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
   expect(ld['@type']).toBe('HairSalon');
 });
+
