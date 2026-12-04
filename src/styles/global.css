@@ -52,6 +52,6 @@ footer svg { color:var(--color-accent); }
  .hero-arch { grid-column:2; grid-row:1; }
 }
 .riviera-margin { width:min(8vw, 130px); z-index:1; }
-@media(min-width:1280px) {
+@media(min-width:1024px) {
  main > .isolate .wrap { width:calc(100% - min(16vw, 260px)); }
 }

@@ -80,7 +80,7 @@ function marginParallax() {
   const layers = all('[data-riviera]').map(margin => ({
     margin,
     photo: margin.querySelector<HTMLElement>('[data-riviera-photo]')!,
-    tool: margin.querySelector<SVGSVGElement>('[data-riviera-tool]')!,
+    tool: margin.querySelector<HTMLElement>('[data-riviera-tool]')!,
   }));
   let frame = 0;
   function update() {
@@ -90,7 +90,7 @@ function marginParallax() {
       const progress = gsap.utils.clamp(0, 1, (innerHeight - top) / (height + innerHeight));
       const phase = 2 * progress - 1;
       photo.style.transform = `translateY(${18 * phase}px) rotate(${phase}deg)`;
-      tool.style.transform = `translateY(${-32 * phase}px) rotate(${-3 * phase}deg)`;
+      tool.style.transform = `translateY(${-32 * phase}px) rotate(${10 - 25 * progress}deg)`;
     }
   }
   function schedule() {
@@ -141,7 +141,7 @@ export function initAnimations(): gsap.MatchMedia {
   });
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', parallax);
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
-  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1280px)', marginParallax);
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', marginParallax);
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => {
     ScrollTrigger.refresh();

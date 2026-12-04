@@ -1,0 +1,36 @@
+---
+interface Props { razor: boolean }
+const { razor } = Astro.props;
+const metal = razor ? 'razor-gold' : 'shears-gold';
+---
+<svg viewBox="0 0 120 250" aria-hidden="true" class="tool w-full drop-shadow-2xl" fill={`url(#${metal})`} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round">
+  <defs>
+    <linearGradient id={metal} x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#5A6577"/><stop offset=".21" stop-color="#C5A059"/><stop offset=".39" stop-color="#FAF8F5"/>
+      <stop offset=".52" stop-color="#C5A059"/><stop offset=".78" stop-color="#EAE5DC"/><stop offset="1" stop-color="#C5A059"/>
+    </linearGradient>
+  </defs>
+  {razor ? <>
+    <path d="M81 149 Q86 145 81 134 L35 19 L17 12 Q14 22 17 34 L54 129 Q57 137 68 135 L74 151 Q76 160 68 167 Q85 164 86 153 Z"/>
+    <path d="M18 25 L56 124 Q59 132 67 130" stroke="#FAF8F5" fill="none"/>
+    <path d="M78 143 Q85 139 89 148 Q91 154 84 160 L34 230 Q26 241 18 234 Q15 230 19 222 L69 151 Z" fill="#FAF8F5"/>
+    <path d="M26 225 L48 194 47 189 58 180 M54 183 L61 179 M39 214 L53 199 59 186" fill="none" stroke="#EAE5DC"/>
+    <circle cx="79" cy="151" r="4"/><circle cx="26" cy="228" r="2.4"/>
+  </> : <>
+    <path d="M47 151 Q50 142 53 128 L77 17 Q80 44 72 83 L62 132 58 151 43 177 37 172 Z"/>
+    <path d="M76 177 Q71 159 57 143 L44 103 Q32 61 31 21 Q47 56 62 113 L67 139 Q83 153 84 173 Z"/>
+    <path d="M34 38 L57 121 M76 34 L59 119" stroke="#FAF8F5" fill="none"/>
+    <g fill="none" stroke={`url(#${metal})`} stroke-width="6">
+      <ellipse cx="36" cy="191" rx="15" ry="22" transform="rotate(20 36 191)"/>
+      <ellipse cx="83" cy="194" rx="16" ry="23" transform="rotate(-18 83 194)"/>
+      <path d="M91 214 Q96 230 105 226"/>
+    </g>
+    <circle cx="58" cy="127" r="5"/><path d="M56 129 L60 125" stroke="#5A6577"/>
+  </>}
+</svg>
+<style>
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .tool { animation: levitate 7s ease-in-out infinite alternate; }
+    @keyframes levitate { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+  }
+</style>
