@@ -76,36 +76,37 @@ function parallax() {
   });
 }
 
-function marginParallax() {
-  const hero = document.getElementById('inicio');
-  if (!hero) return;
-  const motion = { shears: [28, 10, -15], razor: [38, -15, 10], clipper: [22, 5, -5] } as const;
-  const layers = all('[data-riviera-tool]', hero).map(tool => ({
-    tool,
-    range: motion[tool.dataset.rivieraTool as keyof typeof motion],
-  }));
-  let frame = 0;
-  function update() {
-    frame = 0;
-    const { top, height } = hero!.getBoundingClientRect();
-    const progress = gsap.utils.clamp(0, 1, -top / height);
-    for (const { tool, range: [travel, start, end] } of layers) {
-      tool.style.transform = `translateY(${-travel * progress}px) rotate(${start + (end - start) * progress}deg)`;
-    }
+function rivieraMotion() {
+  const travel = { shears: 44, razor: 48, clipper: 28, brush: 24, comb: 36 };
+  const visible = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.toggleAttribute('data-moving', entry.isIntersecting);
+  });
+  const tools = all('[data-riviera-tool]');
+  for (const tool of tools) {
+    const kind = tool.dataset.rivieraTool as keyof typeof travel;
+    const start = kind === 'razor' ? -15 : kind === 'clipper' || kind === 'brush' ? 5 : 10;
+    gsap.fromTo(tool, { y: 0, rotation: start }, {
+      y: -travel[kind], rotation: -start, ease: 'none',
+      scrollTrigger: { trigger: tool.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true },
+    });
+    visible.observe(tool);
   }
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(update);
+
+  for (const scene of all<SVGSVGElement>('[data-engraving]')) {
+    const strokes = all<SVGGeometryElement>('path, circle', scene);
+    const lengths = strokes.map(stroke => stroke.getTotalLength());
+    gsap.fromTo(strokes, {
+      strokeDasharray: (i: number) => lengths[i],
+      strokeDashoffset: (i: number) => lengths[i],
+    }, {
+      strokeDashoffset: 0, duration: 1, stagger: { amount: 1.1 }, ease: 'power1.inOut',
+      delay: scene.dataset.engraving === 'casino' ? 1.4 : 0,
+      scrollTrigger: { trigger: scene, start: 'clamp(top 95%)', once: true },
+    });
   }
-  update();
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
   return () => {
-    window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', schedule);
-    cancelAnimationFrame(frame);
-    for (const { tool } of layers) {
-      tool.style.removeProperty('transform');
-    }
+    visible.disconnect();
+    for (const tool of tools) tool.removeAttribute('data-moving');
   };
 }
 
@@ -140,7 +141,7 @@ export function initAnimations(): gsap.MatchMedia {
   });
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', parallax);
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
-  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', marginParallax);
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => {
     ScrollTrigger.refresh();

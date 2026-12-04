@@ -1,9 +1,9 @@
 ---
-interface Props { kind: 'shears' | 'razor' | 'clipper' }
-const { kind } = Astro.props;
-const metal = kind + "-gold";
+interface Props { kind: 'shears' | 'razor' | 'clipper' | 'brush' | 'comb'; placement?: 'intro' | 'services' | 'master' | 'gallery' }
+const { kind, placement } = Astro.props;
+const metal = `gold-${placement ?? 'hero'}-${kind}`;
 ---
-<div data-riviera-tool={kind} class:list={[kind, "absolute hidden lg:block pointer-events-none"]} aria-hidden="true">
+<div data-riviera-tool={kind} class:list={[kind, placement, "absolute hidden lg:block pointer-events-none"]} aria-hidden="true">
 <svg viewBox="0 0 120 250" aria-hidden="true" class="tool w-full drop-shadow-2xl" fill={`url(#${metal})`} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round">
   <defs>
     <linearGradient id={metal} x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
@@ -11,7 +11,17 @@ const metal = kind + "-gold";
       <stop offset=".52" stop-color="#C5A059"/><stop offset=".78" stop-color="#EAE5DC"/><stop offset="1" stop-color="#C5A059"/>
     </linearGradient>
   </defs>
-  {kind === 'razor' ? <>
+  {kind === 'comb' ? <>
+    <path d="M32 19 Q26 20 26 30 V220 Q27 232 36 226 L43 200 V24 Q41 17 32 19 Z"/>
+    {Array.from({length:27}, (_, i) => <path d={`M40 ${28+i*6} q25 -2 48 2 l-48 3 Z`}/>)}
+    <path d="M32 30 V211" fill="none" stroke="#FAF8F5"/>
+  </> : kind === 'brush' ? <>
+    <path d="M39 124 Q22 102 16 74 Q8 39 33 35 Q45 16 61 27 Q89 16 95 40 Q119 46 100 84 L80 124 Z" fill="#EAE5DC"/>
+    {[25,34,44,54,64,74,84,94].map(x => <path d={`M${x} 43 Q${x-4} 70 ${42+x/3} 118`} fill="none"/>)}
+    <path d="M35 113 Q59 122 84 113 L81 138 Q57 146 38 138 Z"/>
+    <path d="M40 139 Q47 163 37 185 Q24 217 60 222 Q96 218 83 186 Q71 163 79 139 Z" fill="#FAF8F5"/>
+    <path d="M34 209 Q61 225 86 208 M39 144 Q61 151 80 143" fill="none"/>
+  </> : kind === 'razor' ? <>
     <path d="M81 149 Q86 145 81 134 L35 19 L17 12 Q14 22 17 34 L54 129 Q57 137 68 135 L74 151 Q76 160 68 167 Q85 164 86 153 Z"/>
     <path d="M18 25 L56 124 Q59 132 67 130" stroke="#FAF8F5" fill="none"/>
     <path d="M78 143 Q85 139 89 148 Q91 154 84 160 L34 230 Q26 241 18 234 Q15 230 19 222 L69 151 Z" fill="#FAF8F5"/>
@@ -45,10 +55,16 @@ const metal = kind + "-gold";
   .razor { right:0; top:calc(var(--header-h) + 14px); }
   .clipper { left:0; bottom:76px; }
 
+  .intro, .services, .master, .gallery { width:clamp(42px,5vw,78px); }
+  .intro { right:1%; top:62%; }
+  .services { left:auto; right:2%; top:3rem; }
+  .master { left:0; bottom:14%; }
+  .gallery { right:1%; top:4rem; }
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
     .razor { --cycle:9s; }
-    .clipper { --cycle:8s; }
-    .tool { animation: levitate var(--cycle,7s) ease-in-out infinite; }
-    @keyframes levitate { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
+    .comb { --cycle:6s; }
+    .clipper,.brush { --cycle:8s; --lift:5px; --drift:2px; }
+    [data-moving] .tool { animation: levitate var(--cycle,7s) ease-in-out infinite; }
+    @keyframes levitate { 0%, 100% { transform: translate(calc(-1 * var(--drift,4px)),calc(-1 * var(--lift,7px))); } 50% { transform: translate(var(--drift,4px),var(--lift,7px)); } }
   }
 </style>
