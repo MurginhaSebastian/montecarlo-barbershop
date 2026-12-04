@@ -95,14 +95,19 @@ function rivieraMotion() {
   for (const scene of all<SVGSVGElement>('[data-engraving]')) {
     const strokes = all<SVGGeometryElement>('path, circle', scene);
     const lengths = strokes.map(stroke => stroke.getTotalLength());
-    gsap.fromTo(strokes, {
+    const draw = gsap.timeline({
+      delay: scene.dataset.engraving === 'casino' ? 1.45 : 0,
+      scrollTrigger: { trigger: scene, start: 'clamp(top 95%)', once: true },
+    });
+    draw.fromTo(strokes, {
       strokeDasharray: (i: number) => lengths[i],
       strokeDashoffset: (i: number) => lengths[i],
     }, {
       strokeDashoffset: 0, duration: 1, stagger: { amount: 1.1 }, ease: 'power1.inOut',
-      delay: scene.dataset.engraving === 'casino' ? 1.4 : 0,
-      scrollTrigger: { trigger: scene, start: 'clamp(top 95%)', once: true },
     });
+    if (scene.dataset.engraving === 'terrace') {
+      draw.fromTo('#maestro [data-signature]', { opacity: 0 }, { opacity: 1, duration: 0.25 });
+    }
   }
   return () => {
     visible.disconnect();
