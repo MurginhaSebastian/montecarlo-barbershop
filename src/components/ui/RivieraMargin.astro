@@ -3,19 +3,21 @@ interface Props { coast?: boolean }
 const { coast = false } = Astro.props;
 const id = coast ? 'razor' : 'shears';
 ---
-<div aria-hidden="true" class:list={['riviera-margin absolute top-0 bottom-0 hidden xl:block pointer-events-none select-none overflow-hidden', coast ? 'right-0' : 'left-0']}>
-  <svg viewBox="0 0 120 340" preserveAspectRatio="xMidYMid meet" class="absolute inset-x-0 top-1/3 w-full text-accent opacity-15 mix-blend-multiply" fill="none" stroke="currentColor">
-    {coast ? <>
-      <path d="M0 235 Q40 214 62 228 T120 214 M0 245 Q45 230 80 241 T124 228 M5 213 L91 213 77 225 23 225 Z M50 211 V130 L82 205 Z M46 147 L18 206 H46 Z"/>
-      <path d="M92 216 Q84 134 103 82 M96 214 Q89 132 103 82 M103 82 Q71 51 55 81 Q75 66 103 82 Q64 80 66 112 Q78 89 103 82 Q86 40 75 42 Q99 47 103 82 Q117 44 128 54 M103 82 Q121 71 132 98"/>
-    </> : <>
-      <path d="M0 281 H119 M0 274 H119 M4 268 V145 H113 V268 Z M0 145 L56 113 119 145 Z M3 151 H115 M7 157 H111 M12 125 V91 H34 V126 M8 91 Q11 79 23 72 Q34 78 38 91 Z M23 72 V58 M78 126 V91 H101 V127 M74 91 Q78 78 89 72 Q102 80 105 91 Z M89 72 V58"/>
-      {[13,46,79].map(x => <g transform={`translate(${x} 0)`}><path d="M0 266 V201 A12 17 0 0 1 24 201 V266 Z M4 264 V202 A8 12 0 0 1 20 202 V264 M-2 181 H26 M0 176 H24 M3 172 V161 H21 V172 Z"/></g>)}
-      <circle cx="56" cy="134" r="5"/>
-    </>}
-  </svg>
-  <svg viewBox="0 0 100 230" class="relative z-10 mt-24 w-full drop-shadow-xl" fill={`url(#${id})`} stroke="#967840" stroke-width="1">
+<div data-riviera aria-hidden="true" class:list={['riviera-margin absolute top-0 bottom-0 hidden xl:block pointer-events-none select-none overflow-hidden', coast ? 'right-0' : 'left-0']}>
+  <div data-riviera-photo class:list={['photo absolute inset-x-0 top-48 z-0 aspect-[1/2] opacity-[0.18]', coast && 'coast']}></div>
+  <svg data-riviera-tool viewBox="0 0 100 230" class="relative z-10 mt-24 w-full drop-shadow-xl" fill={`url(#${id})`} stroke="#967840" stroke-width="1">
     <defs><linearGradient id={id}><stop stop-color="#9a7841"/><stop offset=".27" stop-color="#faf8f5"/><stop offset=".55" stop-color="#c5a059"/><stop offset="1" stop-color="#977541"/></linearGradient></defs>
     {coast ? <g transform="rotate(12 50 100)"><path d="M61 115 L52 17 Q53 6 61 10 L72 99 Z"/><path d="M67 101 Q73 98 76 106 L48 214 Q45 221 38 215 L60 110 Z" fill="#eae5dc"/><path d="M66 120 L58 146 60 155 49 181" fill="none" opacity=".4"/><circle cx="66" cy="110" r="2"/></g> : <g transform="rotate(18 50 115)"><path d="M43 140 L36 12 Q46 28 54 105 L68 151 61 155 Z M37 149 L50 105 71 14 Q73 38 59 108 L45 154 Z"/><g fill="none" stroke={`url(#${id})`} stroke-width="6"><ellipse cx="32" cy="171" rx="16" ry="24"/><ellipse cx="71" cy="174" rx="16" ry="23"/><path d="M80 193 Q83 205 93 204"/></g><circle cx="52" cy="109" r="3"/></g>}
   </svg>
 </div>
+
+<style>
+  @media (min-width: 1280px) {
+    .photo {
+      background: center / cover url('../../assets/riviera/casino.webp');
+      -webkit-mask-image: radial-gradient(circle, black 30%, transparent 75%);
+      mask-image: radial-gradient(circle, black 30%, transparent 75%);
+    }
+    .photo.coast { background-image: url('../../assets/riviera/puerto.webp'); }
+  }
+</style>

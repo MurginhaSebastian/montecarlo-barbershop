@@ -76,6 +76,40 @@ function parallax() {
   });
 }
 
+function marginParallax() {
+  const layers = all('[data-riviera]').map(margin => ({
+    margin,
+    photo: margin.querySelector<HTMLElement>('[data-riviera-photo]')!,
+    tool: margin.querySelector<SVGSVGElement>('[data-riviera-tool]')!,
+  }));
+  let frame = 0;
+  function update() {
+    frame = 0;
+    for (const { margin, photo, tool } of layers) {
+      const { top, height } = margin.getBoundingClientRect();
+      const progress = gsap.utils.clamp(0, 1, (innerHeight - top) / (height + innerHeight));
+      const phase = 2 * progress - 1;
+      photo.style.transform = `translateY(${18 * phase}px) rotate(${phase}deg)`;
+      tool.style.transform = `translateY(${-32 * phase}px) rotate(${-3 * phase}deg)`;
+    }
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+  update();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  return () => {
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', schedule);
+    cancelAnimationFrame(frame);
+    for (const { photo, tool } of layers) {
+      photo.style.removeProperty('transform');
+      tool.style.removeProperty('transform');
+    }
+  };
+}
+
 function magnetic() {
   const offs = all('[data-magnetic]').map((el) => {
     const xTo = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3' });
@@ -107,6 +141,7 @@ export function initAnimations(): gsap.MatchMedia {
   });
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', parallax);
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1280px)', marginParallax);
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => {
     ScrollTrigger.refresh();
