@@ -1,8 +1,9 @@
 ---
-interface Props { razor: boolean }
-const { razor } = Astro.props;
-const metal = razor ? 'razor-gold' : 'shears-gold';
+interface Props { kind: 'shears' | 'razor' | 'clipper' }
+const { kind } = Astro.props;
+const metal = kind + "-gold";
 ---
+<div data-riviera-tool={kind} class:list={[kind, "absolute hidden lg:block pointer-events-none"]} aria-hidden="true">
 <svg viewBox="0 0 120 250" aria-hidden="true" class="tool w-full drop-shadow-2xl" fill={`url(#${metal})`} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round">
   <defs>
     <linearGradient id={metal} x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
@@ -10,12 +11,21 @@ const metal = razor ? 'razor-gold' : 'shears-gold';
       <stop offset=".52" stop-color="#C5A059"/><stop offset=".78" stop-color="#EAE5DC"/><stop offset="1" stop-color="#C5A059"/>
     </linearGradient>
   </defs>
-  {razor ? <>
+  {kind === 'razor' ? <>
     <path d="M81 149 Q86 145 81 134 L35 19 L17 12 Q14 22 17 34 L54 129 Q57 137 68 135 L74 151 Q76 160 68 167 Q85 164 86 153 Z"/>
     <path d="M18 25 L56 124 Q59 132 67 130" stroke="#FAF8F5" fill="none"/>
     <path d="M78 143 Q85 139 89 148 Q91 154 84 160 L34 230 Q26 241 18 234 Q15 230 19 222 L69 151 Z" fill="#FAF8F5"/>
     <path d="M26 225 L48 194 47 189 58 180 M54 183 L61 179 M39 214 L53 199 59 186" fill="none" stroke="#EAE5DC"/>
     <circle cx="79" cy="151" r="4"/><circle cx="26" cy="228" r="2.4"/>
+  </> : kind === 'clipper' ? <>
+    <path d="M29 63 Q20 84 32 119 L40 203 Q42 224 59 228 Q80 230 83 207 L90 115 Q100 82 87 63 Z"/>
+    <path d="M35 90 Q57 79 82 90 L75 193 Q59 207 45 193 Z" fill="#0A192F"/>
+    <path d="M29 48 H89 L85 68 Q58 78 32 67 Z" fill="#EAE5DC"/>
+    {Array.from({length:13},(_,i) => <path d={`M${29+i*4.6} 50 v-19 l2 -4 1 23 Z`}/>)}
+    {[0,1,2,3,4,5,6].map(i => <path d={`M44 ${126+i*8} q14 6 29 0`} fill="none"/>)}
+    <path d="M29 78 L18 83 14 105 Q14 110 20 107 L26 91 33 89 Z"/>
+    <circle cx="40" cy="58" r="2"/><circle cx="77" cy="58" r="2"/>
+    <rect x="53" y="96" width="13" height="18" rx="4" fill="#EAE5DC"/>
   </> : <>
     <path d="M47 151 Q50 142 53 128 L77 17 Q80 44 72 83 L62 132 58 151 43 177 37 172 Z"/>
     <path d="M76 177 Q71 159 57 143 L44 103 Q32 61 31 21 Q47 56 62 113 L67 139 Q83 153 84 173 Z"/>
@@ -28,7 +38,13 @@ const metal = razor ? 'razor-gold' : 'shears-gold';
     <circle cx="58" cy="127" r="5"/><path d="M56 129 L60 125" stroke="#5A6577"/>
   </>}
 </svg>
+</div>
 <style>
+  [data-riviera-tool] { z-index:2; width:calc(clamp(150px,28svh,270px) * .48); }
+  .shears { left:0; top:calc(var(--header-h) + 4px); }
+  .razor { right:0; top:calc(var(--header-h) + 14px); }
+  .clipper { left:0; bottom:76px; }
+
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
     .tool { animation: levitate 7s ease-in-out infinite alternate; }
     @keyframes levitate { from { transform: translateY(-5px); } to { transform: translateY(5px); } }

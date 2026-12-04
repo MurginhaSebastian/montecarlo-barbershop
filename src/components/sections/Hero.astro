@@ -1,4 +1,5 @@
 ---
+import RivieraTool from "../ui/RivieraTool.astro";
 import RivieraEngraving from "../ui/RivieraEngraving.astro";
 import Photo from '../ui/Photo.astro';
 import ArrowButton from '../ui/ArrowButton.astro';
@@ -12,6 +13,9 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
 ---
 
 <section id="inicio" class="relative isolate overflow-hidden bg-paper text-ink">
+  <RivieraTool kind="shears" />
+  <RivieraTool kind="razor" />
+  <RivieraTool kind="clipper" />
   <RivieraEngraving coast={false} />
   <div class="hero-composition wrap relative">
   <div class="hero-arch"><div data-hero-bg class="h-full">
