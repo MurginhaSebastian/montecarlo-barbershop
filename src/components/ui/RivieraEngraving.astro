@@ -5,6 +5,7 @@ const coast = scene === 'coast' || scene === 'harbor';
 const viewBox = coast ? '0 30 290 220' : scene === 'casino' ? '-8 35 280 245' : '0 0 360 150';
 ---
 <svg viewBox={viewBox} data-engraving={scene} aria-hidden="true" class:list={['engraving absolute z-0 pointer-events-none hidden lg:block', scene]} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <g data-outline>
   {coast ? <>
     <path transform="translate(112 -40)" d="M0 186 Q25 175 46 183 T99 183 T160 177 M15 211 Q42 216 50 232 Q86 241 132 228 L151 208 Q97 225 15 211 Z M38 213 L53 201 L94 201 L103 211 M60 201 L71 190 H84 L93 201 M76 189 V162 L89 168 L76 170 M101 210 L136 205 M43 226 Q87 237 135 221"/>
     <path d="M10 184 Q25 129 18 66 Q34 119 18 184 M17 67 Q-4 43 -15 60 Q3 54 17 67 Q-6 60 -9 90 Q1 70 17 67 Q33 36 52 54 Q32 52 17 67 Q55 55 64 89 Q42 71 17 67 Q34 79 36 106 Q25 84 17 67 Q11 40 1 32"/>
@@ -35,13 +36,47 @@ const viewBox = coast ? '0 30 290 220' : scene === 'casino' ? '-8 35 280 245' : 
       {[9,28].map(x => <path transform={`translate(${x} 0)`} d="M0 134 V124 A5 7 0 0 1 10 124 V134 M0 187 V166 A6 9 0 0 1 12 166 V187 Z"/>)}
     </g>)}
     <path d="M50 181 H210 M74 179 L130 121 L187 179 Z M87 178 L130 133 L173 178 Z M52 148 H95 M165 148 H209 M8 197 H252 M4 202 H256 M2 260 H258 M0 265 H260 M0 272 H260"/>
-    <circle cx="130" cy="158" r="9"/><path d="M130 151 V158 L135 161"/>
     {[7,38,69,100,131,162,193,224].map(x => <g stroke-opacity=".61" transform={`translate(${x} 0)`}><path d="M0 257 V224 A12 18 0 0 1 24 224 V257 M4 256 V225 A8 13 0 0 1 20 225 V256 M-2 228 H5 M20 228 H26 M-2 252 H5 M20 252 H26"/></g>)}
   </>}
+  </g>
+  <g data-detail stroke-width=".75">
+    {scene === 'casino' && <>
+      {[2,208].map(x => <g transform={`translate(${x} 0)`}>
+        <path d="M9 112 Q10 90 24 74 Q20 98 22 112 M27 112 Q29 91 25 74 Q38 90 40 112 M3 115 H47 M7 119 H43 M2 146 H48 M4 149 H46"/>
+        {[12,31].map(dx => <path transform={`translate(${dx} 0)`} d="M0 181 V169 Q3 159 6 169 V181 Z M-3 189 H9 M-4 192 H10"/>)}
+      </g>)}
+      {[9,40,71,102,133,164,195,226].map(x => <g transform={`translate(${x} 0)`}>
+        <path d="M0 249 V231 M2 249 V231 M-4 228 L-6 224 H4 L2 228 M-4 251 H4 L6 254 H-6 Z M7 224 A7 10 0 0 1 19 216"/>
+      </g>)}
+      <path d="M54 186 H204 M58 190 H202 M78 177 L130 126 L182 177 M104 179 H157 M92 176 L130 140 L168 176"/>
+    </>}
+    {scene === 'facade' && [38,96,154,212,270].map(x => <g transform={`translate(${x} 0)`}>
+      <path d="M5 84 q4 -5 8 0 t8 0 t8 0 M7 77 H25 M16 59 V81 M6 112 V131 H27 V112 M7 98 L4 106 M14 98 L12 107 M22 98 L23 107 M29 98 L32 107"/>
+    </g>)}
+    {scene === 'arcade' && [15,70,125,180,235,290].map(x => <g transform={`translate(${x} 0)`}>
+      <path d="M4 61 l6 3 M9 50 l5 6 M36 51 l5 -5 M43 62 l5 -3 M2 84 v27 M48 84 v27 M-2 114 h9 M43 114 h8"/>
+    </g>)}
+    {scene === 'terrace' && <>
+      <path d="M3 97 H352 L347 102 H9 M6 139 L12 135 H345 M283 87 V50 M279 22 L283 33 M289 22 L286 33"/>
+      {[12,42,72,102,132,162,192,222,252,282,312].map(x => <path transform={`translate(${x} 0)`} d="M4 105 H13 M11 110 Q8 116 13 121 Q16 127 10 131 M3 134 H13"/>)}
+    </>}
+    {coast && <g transform="translate(112 -40)">
+      <path d="M26 218 Q76 228 139 213 M51 210 L55 204 H65 L63 211 Z M68 210 L71 204 H82 L86 210 Z M90 205 L96 211 M109 209 V201 L133 197 V204 M116 206 V200 M126 205 V198"/>
+      {[58,73,88,103].map(x => <circle cx={x} cy="223" r="1.5"/>)}
+    </g>}
+  </g>
+  <g data-finish stroke-width=".85">
+    {scene === 'casino' && <>
+    <circle cx="130" cy="158" r="9"/><path d="M130 151 V158 L135 161"/>
+      {Array.from({length:12}, (_,i) => <path transform={`rotate(${i*30} 130 158)`} d="M130 150 V152"/>)}
+    </>}
+    {coast && <path d="M140 197 q20 4 37 0 m15 1 q14 -3 28 -1 M166 207 q13 3 23 0"/>}
+  </g>
 </svg>
 
 <style>
-  .engraving { opacity:.36; }
+  .engraving { opacity:.44; }
+  [data-detail], [data-finish] { filter:drop-shadow(-.65px -.65px 0 #FAF8F5) drop-shadow(1.2px 1.2px 0 rgb(90 101 119 / .44)); }
   .casino { width:clamp(420px,46vw,760px); left:9%; bottom:8%; mask-image:linear-gradient(90deg,#000a,black 58%); }
   .coast { width:clamp(360px,38vw,620px); right:0; top:0; height:auto; }
   .facade { width:clamp(230px,29vw,460px); bottom:17%; left:2%; }
