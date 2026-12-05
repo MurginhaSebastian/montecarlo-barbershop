@@ -93,17 +93,29 @@ function rivieraMotion() {
   }
 
   for (const scene of all<SVGSVGElement>('[data-engraving]')) {
-    const strokes = all<SVGGeometryElement>('path, circle', scene);
-    const lengths = strokes.map(stroke => stroke.getTotalLength());
+    const casino = scene.dataset.engraving === 'casino';
+    const total = casino ? 3.2 : 2.4;
     const draw = gsap.timeline({
-      delay: scene.dataset.engraving === 'casino' ? 1.45 : 0,
+      delay: casino ? 1.45 : 0,
       scrollTrigger: { trigger: scene, start: 'clamp(top 95%)', once: true },
     });
-    draw.fromTo(strokes, {
-      strokeDasharray: (i: number) => lengths[i],
-      strokeDashoffset: (i: number) => lengths[i],
-    }, {
-      strokeDashoffset: 0, duration: 1, stagger: { amount: 1.1 }, ease: 'power1.inOut',
+    const groups = Array.from(scene.children).filter(group => group.childElementCount);
+    const weights = groups.length === 3 ? [0.50, 0.32, 0.18] : [0.60, 0.40];
+    groups.forEach((group, index) => {
+      const strokes = all<SVGGeometryElement>('path, circle', group);
+      const lengths = strokes.map(stroke => stroke.getTotalLength());
+      const duration = total * weights[index];
+      const relief = getComputedStyle(group).filter;
+      draw.fromTo(strokes, {
+        strokeDasharray: (i: number) => lengths[i],
+        strokeDashoffset: (i: number) => lengths[i],
+      }, {
+        strokeDashoffset: 0, duration: strokes.length === 1 ? duration : duration * .65,
+        stagger: { amount: duration * .35 }, ease: 'power1.inOut',
+      });
+      if (relief !== 'none') {
+        draw.fromTo(group, { filter: 'none' }, { filter: relief, duration: .15 }, '>-0.15');
+      }
     });
     if (scene.dataset.engraving === 'terrace') {
       draw.fromTo('#maestro [data-signature]', { opacity: 0 }, { opacity: 1, duration: 0.25 });

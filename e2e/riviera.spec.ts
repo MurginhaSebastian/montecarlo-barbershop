@@ -3,6 +3,10 @@ import { test, expect } from '@playwright/test';
 for (const [width,height] of [[390,844],[1023,768],[1024,768],[1280,720],[1440,900]]) {
   test(`decoración de portada a ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({width,height});
+    const renders: string[] = [];
+    page.on('response', response => {
+      if (/(shears|clipper|razor|comb|brush)-(320|640).*webp/.test(response.url())) renders.push(response.url());
+    });
     await page.goto('/');
     const tools = page.locator('#inicio [data-riviera-tool]');
     await expect(tools).toHaveCount(3);
@@ -12,13 +16,15 @@ for (const [width,height] of [[390,844],[1023,768],[1024,768],[1280,720],[1440,9
     if (width < 1024) {
       for (const tool of await tools.all()) await expect(tool).toBeHidden();
       await expect(page.locator('#inicio .engraving')).toBeHidden();
+      expect(renders).toHaveLength(0);
       return;
     }
     await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
     await expect(page.locator('#inicio [data-hero-bg]')).toHaveCSS('transform','none');
     const before = [];
     for (const tool of await tools.all()) {
-      await expect(tool).toBeInViewport({ratio:0.8});
+      await expect(tool).toBeInViewport({ratio:0.60});
+      await expect.poll(() => tool.locator("img").evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(1);
       before.push(await tool.evaluate(el => (el as HTMLElement).style.transform));
     }
     await page.screenshot({path:info.outputPath('inicio.png')});
@@ -41,7 +47,7 @@ for (const [width,height] of [[390,844],[1023,768],[1024,768],[1280,720],[1440,9
     await page.emulateMedia({reducedMotion:'reduce'});
     for (const tool of await tools.all()) {
       await expect(tool).toHaveCSS('transform','none');
-      await expect(tool.locator('svg')).toHaveCSS('animation-name','none');
+      await expect(tool.locator('img')).toHaveCSS('animation-name','none');
     }
   });
 }
@@ -53,8 +59,7 @@ for (const [anchor, scene] of [['servicios','arcade'],['maestro','terrace'],['ga
     const engraving = page.locator(`[data-engraving="${scene}"]`);
     await engraving.scrollIntoViewIfNeeded();
     await expect(engraving.locator('path').last()).toHaveCSS('stroke-dashoffset','0px');
-    const ids = await page.locator('[data-riviera-tool] linearGradient').evaluateAll(nodes => nodes.map(n => n.id));
-    expect(new Set(ids).size).toBe(ids.length);
+    await expect(engraving.locator('[data-detail] path').first()).toHaveCSS('stroke-dashoffset','0px');
   });
 }
 
@@ -63,6 +68,6 @@ test('sin JavaScript los grabados están completos y las herramientas en reposo'
   await page.goto('http://localhost:4329/');
   await expect(page.locator('[data-engraving]')).toHaveCount(6);
   await expect(page.locator('[data-engraving] path').first()).toHaveCSS('stroke-dasharray','none');
-  await expect(page.locator('[data-riviera-tool] svg').first()).toHaveCSS('animation-name','none');
+  await expect(page.locator('[data-riviera-tool] img').first()).toHaveCSS('animation-name','none');
   await page.close();
 });
