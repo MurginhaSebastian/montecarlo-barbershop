@@ -71,3 +71,18 @@ test('sin JavaScript los grabados están completos y las herramientas en reposo'
   await expect(page.locator('[data-riviera-tool] img').first()).toHaveCSS('animation-name','none');
   await page.close();
 });
+
+test('el Casino se dibuja al recargar la portada sin desplazarse', async ({ page }) => {
+  await page.goto('/');
+  await page.reload();
+  const casino = page.locator('[data-engraving="casino"]');
+  const first = casino.locator('[data-outline] path').first();
+  await expect.poll(() => first.evaluate(path => {
+    const remaining = parseFloat(getComputedStyle(path).strokeDashoffset);
+    return !!(path as SVGPathElement).style.strokeDasharray && remaining < (path as SVGPathElement).getTotalLength();
+  }), {timeout:2000}).toBe(true);
+  const last = casino.locator('[data-finish] path').last();
+  await expect.poll(() => last.evaluate(path => (path as SVGPathElement).style.strokeDashoffset)).toMatch(/^0(px)?$/);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+

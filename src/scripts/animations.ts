@@ -95,8 +95,7 @@ function rivieraMotion() {
   for (const scene of all<SVGSVGElement>('[data-engraving]')) {
     const casino = scene.dataset.engraving === 'casino';
     const total = casino ? 3.2 : 2.4;
-    const draw = gsap.timeline({
-      delay: casino ? 1.45 : 0,
+    const draw = casino ? gsap.timeline() : gsap.timeline({
       scrollTrigger: { trigger: scene, start: 'clamp(top 95%)', once: true },
     });
     const groups = Array.from(scene.children).filter(group => group.childElementCount);
