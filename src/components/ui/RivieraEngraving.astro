@@ -1,87 +1,32 @@
 ---
-interface Props { scene: 'casino' | 'coast' | 'facade' | 'arcade' | 'terrace' | 'harbor' }
-const { scene } = Astro.props;
-const coast = scene === 'coast' || scene === 'harbor';
-const viewBox = coast ? '0 30 290 220' : scene === 'casino' ? '-8 35 280 245' : '0 0 360 150';
----
-<svg viewBox={viewBox} data-engraving={scene} aria-hidden="true" class:list={['engraving absolute z-0 pointer-events-none hidden lg:block', scene]} stroke="#C5A059" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" fill="none">
-  <g data-outline>
-  {coast ? <>
-    <path transform="translate(112 -40)" d="M0 186 Q25 175 46 183 T99 183 T160 177 M15 211 Q42 216 50 232 Q86 241 132 228 L151 208 Q97 225 15 211 Z M38 213 L53 201 L94 201 L103 211 M60 201 L71 190 H84 L93 201 M76 189 V162 L89 168 L76 170 M101 210 L136 205 M43 226 Q87 237 135 221"/>
-    <path d="M10 184 Q25 129 18 66 Q34 119 18 184 M17 67 Q-4 43 -15 60 Q3 54 17 67 Q-6 60 -9 90 Q1 70 17 67 Q33 36 52 54 Q32 52 17 67 Q55 55 64 89 Q42 71 17 67 Q34 79 36 106 Q25 84 17 67 Q11 40 1 32"/>
-    <path d="M39 176 Q47 145 41 112 M41 113 Q23 93 18 108 Q31 101 41 113 Q54 88 70 97 Q56 99 41 113 Q63 102 74 123 Q59 114 41 113"/>
+import monaco from '../../assets/engravings/monaco.json';
+import salon from '../../assets/engravings/salon.json';
+import circuit from '../../assets/engravings/circuit.json';
+import atelier from '../../assets/engravings/atelier.json';
+import instruments from '../../assets/engravings/instruments.json';
 
-    {[202,215,228].map((y,i) => <path transform={`translate(${i * 5} ${y})`} d="M2 0 Q25 -5 46 0 T90 0 M125 1 Q150 -4 170 0 T210 -1 T264 0"/>)}
-  </> : scene === 'facade' ? <>
-    <path d="M8 142 H352 M22 139 V53 H336 V139 M14 53 L31 38 H324 L344 53 Z M28 37 L44 21 H311 L327 37 M38 23 H317"/>
-    {[38,96,154,212,270].map(x => <g transform={`translate(${x} 0)`}>
-      <path d="M0 135 V110 Q16 86 32 110 V135 M3 82 V65 Q16 52 29 65 V82 M-3 82 H35 V90 H-3 Z M4 84 V89 M12 84 V89 M20 84 V89 M28 84 V89"/>
-      <path d="M-4 109 L1 99 H31 L37 109 Q32 115 27 109 Q22 115 17 109 Q12 115 7 109 Q2 115 -4 109"/>
-    </g>)}
-    <path d="M10 145 H350 M16 94 H342 M20 57 H336"/>
-  </> : scene === 'arcade' ? <>
-    <path d="M5 128 H355 M9 121 H351 M9 28 H351 L342 19 H18 Z M9 34 H351"/>
-    {[15,70,125,180,235,290].map(x => <g transform={`translate(${x} 0)`}>
-      <path d="M0 120 V77 A25 34 0 0 1 50 77 V120 M5 120 V78 A20 29 0 0 1 45 78 V120 M-3 79 H8 M43 79 H53 M-3 116 H8 M43 116 H53"/>
-      <path d="M19 43 L22 34 H28 L31 43 Z"/>
-    </g>)}
-    <path d="M1 132 H359"/>
-  </> : scene === 'terrace' ? <>
-    <path d="M2 94 H354 V100 H2 Z M2 139 H354 M4 144 H358 M282 93 V42 H288 V93 M277 41 H293 L300 17 H270 Z M267 17 L285 5 L304 17 Z M285 5 V1"/>
-    {[12,42,72,102,132,162,192,222,252,282,312].map(x => <path transform={`translate(${x} 0)`} d="M0 102 H17 Q9 111 14 117 Q20 125 12 133 L16 137 H1 L5 133 Q-3 125 3 117 Q8 111 0 102 Z"/>)}
-    <path d="M278 20 L282 38 M291 20 L288 38 M275 45 H295"/>
-  </> : <>
-    {[2,208].map(x => <g transform={`translate(${x} 0)`}>
-      <path d="M0 258 V143 H50 V258 M-2 143 H52 L47 135 H4 Z M6 134 V113 H43 V134 M5 113 Q4 98 14 87 Q23 78 25 65 Q28 79 37 87 Q47 98 45 113 Z M25 65 V47 M20 61 H30 M16 111 Q13 90 25 71 Q37 93 33 111 M4 116 H46 M2 151 H48"/>
-      {[9,28].map(x => <path transform={`translate(${x} 0)`} d="M0 134 V124 A5 7 0 0 1 10 124 V134 M0 187 V166 A6 9 0 0 1 12 166 V187 Z"/>)}
-    </g>)}
-    <path d="M50 181 H210 M74 179 L130 121 L187 179 Z M87 178 L130 133 L173 178 Z M52 148 H95 M165 148 H209 M8 197 H252 M4 202 H256 M2 260 H258 M0 265 H260 M0 272 H260"/>
-    {[7,38,69,100,131,162,193,224].map(x => <g stroke-opacity=".61" transform={`translate(${x} 0)`}><path d="M0 257 V224 A12 18 0 0 1 24 224 V257 M4 256 V225 A8 13 0 0 1 20 225 V256 M-2 228 H5 M20 228 H26 M-2 252 H5 M20 252 H26"/></g>)}
-  </>}
-  </g>
-  <g data-detail stroke-width=".75">
-    {scene === 'casino' && <>
-      {[2,208].map(x => <g transform={`translate(${x} 0)`}>
-        <path d="M9 112 Q10 90 24 74 Q20 98 22 112 M27 112 Q29 91 25 74 Q38 90 40 112 M3 115 H47 M7 119 H43 M2 146 H48 M4 149 H46"/>
-        {[12,31].map(dx => <path transform={`translate(${dx} 0)`} d="M0 181 V169 Q3 159 6 169 V181 Z M-3 189 H9 M-4 192 H10"/>)}
-      </g>)}
-      {[9,40,71,102,133,164,195,226].map(x => <g transform={`translate(${x} 0)`}>
-        <path d="M0 249 V231 M2 249 V231 M-4 228 L-6 224 H4 L2 228 M-4 251 H4 L6 254 H-6 Z M7 224 A7 10 0 0 1 19 216"/>
-      </g>)}
-      <path d="M54 186 H204 M58 190 H202 M78 177 L130 126 L182 177 M104 179 H157 M92 176 L130 140 L168 176"/>
-    </>}
-    {scene === 'facade' && [38,96,154,212,270].map(x => <g transform={`translate(${x} 0)`}>
-      <path d="M5 84 q4 -5 8 0 t8 0 t8 0 M7 77 H25 M16 59 V81 M6 112 V131 H27 V112 M7 98 L4 106 M14 98 L12 107 M22 98 L23 107 M29 98 L32 107"/>
-    </g>)}
-    {scene === 'arcade' && [15,70,125,180,235,290].map(x => <g transform={`translate(${x} 0)`}>
-      <path d="M4 61 l6 3 M9 50 l5 6 M36 51 l5 -5 M43 62 l5 -3 M2 84 v27 M48 84 v27 M-2 114 h9 M43 114 h8"/>
-    </g>)}
-    {scene === 'terrace' && <>
-      <path d="M3 97 H352 L347 102 H9 M6 139 L12 135 H345 M283 87 V50 M279 22 L283 33 M289 22 L286 33"/>
-      {[12,42,72,102,132,162,192,222,252,282,312].map(x => <path transform={`translate(${x} 0)`} d="M4 105 H13 M11 110 Q8 116 13 121 Q16 127 10 131 M3 134 H13"/>)}
-    </>}
-    {coast && <g transform="translate(112 -40)">
-      <path d="M26 218 Q76 228 139 213 M51 210 L55 204 H65 L63 211 Z M68 210 L71 204 H82 L86 210 Z M90 205 L96 211 M109 209 V201 L133 197 V204 M116 206 V200 M126 205 V198"/>
-      {[58,73,88,103].map(x => <circle cx={x} cy="223" r="1.5"/>)}
-    </g>}
-  </g>
-  <g data-finish stroke-width=".85">
-    {scene === 'casino' && <>
-    <circle cx="130" cy="158" r="9"/><path d="M130 151 V158 L135 161"/>
-      {Array.from({length:12}, (_,i) => <path transform={`rotate(${i*30} 130 158)`} d="M130 150 V152"/>)}
-    </>}
-    {coast && <path d="M140 197 q20 4 37 0 m15 1 q14 -3 28 -1 M166 207 q13 3 23 0"/>}
-  </g>
+const scenes = { monaco, salon, circuit, atelier, instruments, colophon: circuit };
+interface Props { scene: keyof typeof scenes }
+const { scene } = Astro.props;
+const { viewBox, layers } = scenes[scene];
+---
+<svg data-engraving={scene} viewBox={viewBox} aria-hidden="true"
+  class:list={['engraving absolute pointer-events-none hidden lg:block', scene]}
+  fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width=".8"
+  stroke-linecap="round" stroke-linejoin="round">
+  {layers.map((paths, i) => (
+    <g data-outline={i === 0 || undefined} data-detail={i === 1 || undefined} data-finish={i === 2 || undefined}>
+      {paths.map(d => <path d={d} />)}
+    </g>
+  ))}
 </svg>
 
 <style>
-  .engraving { opacity:.44; }
-  [data-detail], [data-finish] { filter:drop-shadow(-.65px -.65px 0 #FAF8F5) drop-shadow(1.2px 1.2px 0 rgb(90 101 119 / .44)); }
-  .casino { width:clamp(420px,46vw,760px); left:9%; bottom:8%; mask-image:linear-gradient(90deg,#000a,black 58%); }
-  .coast { width:clamp(360px,38vw,620px); right:0; top:0; height:auto; }
-  .facade { width:clamp(230px,29vw,460px); bottom:17%; left:2%; }
-  .arcade { width:clamp(260px,34vw,510px); right:12%; top:1.5rem; }
-  .terrace { width:clamp(220px,25vw,400px); top:0; left:0; }
-  .harbor { width:200px; bottom:1rem; right:1%; opacity:.24; }
+  .engraving { color:var(--color-ink); opacity:.23; }
+  .monaco { width:clamp(420px,46vw,760px); bottom:6%; left:9%; mask-image:linear-gradient(90deg,#0008,black 62%); }
+  .salon { width:clamp(120px,13vw,185px); left:2%; bottom:18%; }
+  .instruments { height:clamp(120px,13vw,180px); right:17%; top:1rem; }
+  .atelier { height:clamp(125px,15vw,210px); top:0; right:10%; }
+  .circuit { height:clamp(180px,21vw,320px); right:7%; top:0; }
+  .colophon { height:155px; bottom:1rem; right:1%; color:var(--color-accent); opacity:.35; }
 </style>
-

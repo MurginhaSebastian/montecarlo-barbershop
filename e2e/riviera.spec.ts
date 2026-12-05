@@ -33,12 +33,12 @@ for (const [width,height] of [[390,844],[1023,768],[1024,768],[1280,720],[1440,9
       await expect.poll(() => tool.evaluate(el => (el as HTMLElement).style.transform)).not.toBe(before[i]);
     }
     await page.screenshot({path:info.outputPath('scroll.png')});
-    const arcade = page.locator('[data-engraving="arcade"]');
-    await arcade.evaluate(el => window.scrollTo({top:scrollY + el.getBoundingClientRect().top - 120,behavior:'instant'}));
+    const instruments = page.locator('[data-engraving="instruments"]');
+    await instruments.evaluate(el => window.scrollTo({top:scrollY + el.getBoundingClientRect().top - 120,behavior:'instant'}));
     await page.screenshot({path:info.outputPath('trazo-inicio.png')});
-    await expect.poll(() => arcade.locator('path').first().evaluate(el => parseFloat(getComputedStyle(el).strokeDashoffset))).toBeLessThan(1);
+    await expect.poll(() => instruments.locator('path').first().evaluate(el => parseFloat(getComputedStyle(el).strokeDashoffset))).toBeLessThan(1);
     await page.screenshot({path:info.outputPath('trazo-en-curso.png')});
-    await expect(arcade.locator('path').last()).toHaveCSS('stroke-dashoffset','0px');
+    await expect(instruments.locator('path').last()).toHaveCSS('stroke-dashoffset','0px');
     await page.screenshot({path:info.outputPath('trazo-final.png')});
     await page.setViewportSize({width:1023,height});
     await expect(tools.first()).toBeHidden();
@@ -53,7 +53,7 @@ for (const [width,height] of [[390,844],[1023,768],[1024,768],[1280,720],[1440,9
 }
 
 
-for (const [anchor, scene] of [['servicios','arcade'],['maestro','terrace'],['galeria','coast'],['contacto','harbor']]) {
+for (const [anchor, scene] of [['servicios','instruments'],['maestro','atelier'],['galeria','circuit'],['contacto','colophon']]) {
   test(`el grabado se completa al abrir #${anchor}`, async ({ page }) => {
     await page.goto('/#' + anchor);
     const engraving = page.locator(`[data-engraving="${scene}"]`);
@@ -66,22 +66,24 @@ for (const [anchor, scene] of [['servicios','arcade'],['maestro','terrace'],['ga
 test('sin JavaScript los grabados están completos y las herramientas en reposo', async ({ browser }) => {
   const page = await browser.newPage({javaScriptEnabled:false,viewport:{width:1440,height:900}});
   await page.goto('http://localhost:4329/');
-  await expect(page.locator('[data-engraving]')).toHaveCount(6);
+  expect(await page.locator('[data-engraving]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-engraving'))))
+    .toEqual(['monaco','salon','instruments','atelier','circuit','colophon']);
+  await expect(page.locator('[data-engraving] g').first()).toHaveCSS('fill-opacity','1');
   await expect(page.locator('[data-engraving] path').first()).toHaveCSS('stroke-dasharray','none');
   await expect(page.locator('[data-riviera-tool] img').first()).toHaveCSS('animation-name','none');
   await page.close();
 });
 
-test('el Casino se dibuja al recargar la portada sin desplazarse', async ({ page }) => {
+test('la panorámica de Mónaco se dibuja al recargar la portada sin desplazarse', async ({ page }) => {
   await page.goto('/');
   await page.reload();
-  const casino = page.locator('[data-engraving="casino"]');
-  const first = casino.locator('[data-outline] path').first();
+  const monaco = page.locator('[data-engraving="monaco"]');
+  const first = monaco.locator('[data-outline] path').first();
   await expect.poll(() => first.evaluate(path => {
     const remaining = parseFloat(getComputedStyle(path).strokeDashoffset);
     return !!(path as SVGPathElement).style.strokeDasharray && remaining < (path as SVGPathElement).getTotalLength();
   }), {timeout:2000}).toBe(true);
-  const last = casino.locator('[data-finish] path').last();
+  const last = monaco.locator('[data-finish] path').last();
   await expect.poll(() => last.evaluate(path => (path as SVGPathElement).style.strokeDashoffset)).toMatch(/^0(px)?$/);
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
