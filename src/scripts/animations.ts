@@ -48,7 +48,9 @@ function heroSequence(entrance: gsap.core.Tween) {
   const playhead = { position: 0 };
   let width = window.innerWidth;
   let height = window.innerHeight;
+  let lastProgress = 0;
   let progressOnResize: number | undefined;
+  let restoreFrame = 0;
   let timeline: gsap.core.Timeline | undefined;
   const sequence = mountHeroSequence(canvas, desktop, () => {
     timeline?.scrollTrigger?.kill(true, true);
@@ -56,6 +58,12 @@ function heroSequence(entrance: gsap.core.Tween) {
     ScrollTrigger.refresh();
   });
   if (!sequence) return;
+
+  const viewportChanged = () => {
+    const heightDelta = Math.abs(height - window.innerHeight);
+    const heightThreshold = ScrollTrigger.isTouch === 1 ? window.innerHeight * 0.25 : 0;
+    return width !== window.innerWidth || heightDelta > heightThreshold;
+  };
 
   timeline = gsap.timeline({
     defaults: { ease: 'none' },
@@ -67,22 +75,27 @@ function heroSequence(entrance: gsap.core.Tween) {
       scrub: desktop.matches ? 1.4 : 1,
       refreshPriority: 1,
       onUpdate: self => {
-        if (self.progress > 0 && entrance.progress() < 1) entrance.progress(1);
+        if (!viewportChanged() && progressOnResize === undefined) lastProgress = self.progress;
+        if (self.scroll() >= 1 && entrance.progress() < 1) entrance.progress(1);
       },
-      onRefreshInit: self => {
-        if (width === window.innerWidth && height === window.innerHeight) return;
+      onRefreshInit: () => {
+        if (!viewportChanged()) return;
         width = window.innerWidth;
         height = window.innerHeight;
-        if (self.progress > 0 && self.progress < 1) progressOnResize = self.progress;
+        if (lastProgress > 0 && lastProgress < 1) progressOnResize = lastProgress;
       },
       onRefresh: self => {
         self.getTween()?.duration(desktop.matches ? 1.4 : 1);
         if (progressOnResize === undefined) return;
         const progress = progressOnResize;
         progressOnResize = undefined;
-        self.scroll(self.start + (self.end - self.start) * progress);
-        self.update();
-        timeline?.progress(progress);
+        cancelAnimationFrame(restoreFrame);
+        restoreFrame = requestAnimationFrame(() => {
+          const top = self.start + (self.end - self.start) * progress;
+          window.scrollTo({ top, behavior: 'instant' });
+          self.update();
+          timeline?.progress(progress);
+        });
       },
     },
   })
@@ -91,7 +104,10 @@ function heroSequence(entrance: gsap.core.Tween) {
       onUpdate: () => sequence.show(playhead.position),
     }, 0)
     .to(copy, { opacity: 0, y: -28, duration: 0.38 }, 0.12);
-  return sequence.dispose;
+  return () => {
+    cancelAnimationFrame(restoreFrame);
+    sequence.dispose();
+  };
 }
 
 function counters() {
