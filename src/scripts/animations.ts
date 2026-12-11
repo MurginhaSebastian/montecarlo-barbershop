@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { HERO_FRAME_COUNT, mountHeroSequence } from './hero-sequence';
+import { mountHeroSequence } from './hero-sequence';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -34,9 +34,10 @@ function heroSequence() {
   const copy = hero?.querySelector('[data-hero-copy]');
   if (!hero || !canvas || !copy) return;
 
-  const playhead = { frame: 1 };
+  const desktop = matchMedia('(min-width: 768px)');
+  const playhead = { position: 0 };
   let timeline: gsap.core.Timeline | undefined;
-  const sequence = mountHeroSequence(canvas, () => {
+  const sequence = mountHeroSequence(canvas, desktop, () => {
     timeline?.scrollTrigger?.kill(true, true);
     timeline?.revert();
     ScrollTrigger.refresh();
@@ -55,8 +56,8 @@ function heroSequence() {
     },
   })
     .to(playhead, {
-      frame: HERO_FRAME_COUNT, duration: 1,
-      onUpdate: () => sequence.show(Math.round(playhead.frame)),
+      position: 1, duration: 1,
+      onUpdate: () => sequence.show(playhead.position),
     }, 0)
     .to(copy, { opacity: 0, y: -30, scale: 0.97, duration: 0.5 }, 0);
   return sequence.dispose;

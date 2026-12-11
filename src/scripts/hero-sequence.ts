@@ -1,82 +1,130 @@
 export const HERO_FRAME_COUNT = 120;
+export const HERO_MOBILE_FRAME_COUNT = 110;
 
-export function mountHeroSequence(canvas: HTMLCanvasElement, onUnavailable: () => void) {
+function createSource(desktop: boolean) {
+  return {
+    folder: desktop ? 'hero-frames' : 'hero-frames-mobile',
+    count: desktop ? HERO_FRAME_COUNT : HERO_MOBILE_FRAME_COUNT,
+    controller: new AbortController(),
+    frames: new Map<number, Promise<Blob | null>>(),
+    preloadIndex: 1,
+  };
+}
+
+export function mountHeroSequence(canvas: HTMLCanvasElement, desktop: MediaQueryList, onUnavailable: () => void) {
   const canvasContext = canvas.getContext('2d', { alpha: false });
   if (!canvasContext || typeof createImageBitmap !== 'function') return;
   const context = canvasContext;
 
-  const controller = new AbortController();
-  const { signal } = controller;
   const root = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const frames = new Map<number, Promise<Blob | null>>();
-  let requested = 1;
+  let source = createSource(desktop.matches);
+  let progress = 0;
   let attempted = 0;
   let drawing = false;
-  let ready = false;
-  let preloadIndex = 2;
+  let current: ImageBitmap | null = null;
 
-  function load(index: number, priority: 'high' | 'low' = 'high') {
-    const existing = frames.get(index);
+  function frameAtProgress() {
+    return 1 + Math.round(progress * (source.count - 1));
+  }
+
+  function load(active: typeof source, index: number, priority: 'high' | 'low' = 'high') {
+    const existing = active.frames.get(index);
     if (existing) return existing;
 
     const number = String(index).padStart(4, '0');
-    const frame = fetch(`${root}/hero-frames/frame-${number}.webp`, { signal, priority })
+    const frame = fetch(`${root}/${active.folder}/frame-${number}.webp`, { signal: active.controller.signal, priority })
       .then(response => response.ok ? response.blob() : null)
       .catch(() => null);
-    frames.set(index, frame);
+    active.frames.set(index, frame);
     return frame;
   }
 
-  async function preload() {
-    while (!signal.aborted && preloadIndex <= HERO_FRAME_COUNT) {
-      await load(preloadIndex++, 'low');
+  async function preload(active: typeof source) {
+    while (!active.controller.signal.aborted && active.preloadIndex <= active.count) {
+      await load(active, active.preloadIndex++, 'low');
     }
   }
 
+  function redraw() {
+    if (!current) return;
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    const width = Math.round(canvas.clientWidth * dpr);
+    const height = Math.round(canvas.clientHeight * dpr);
+    if (!width || !height) return;
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+
+    const scale = Math.max(width / current.width, height / current.height);
+    const drawnWidth = current.width * scale;
+    const drawnHeight = current.height * scale;
+    context.drawImage(current, (width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight);
+  }
+
+  const resize = new ResizeObserver(redraw);
+
+  function releaseSource() {
+    source.controller.abort();
+    source.frames.clear();
+  }
+
+  function changeSource() {
+    releaseSource();
+    source = createSource(desktop.matches);
+    attempted = 0;
+    void paint();
+  }
+
   function dispose() {
-    controller.abort();
-    frames.clear();
+    releaseSource();
+    desktop.removeEventListener('change', changeSource);
+    resize.disconnect();
+    current?.close();
+    current = null;
     canvas.removeAttribute('data-hero-ready');
   }
 
   async function paint() {
-    if (drawing || requested === attempted || signal.aborted) return;
+    const active = source;
+    const { signal } = active.controller;
+    if (drawing || frameAtProgress() === attempted || signal.aborted) return;
     drawing = true;
-    attempted = ready ? requested : 1;
+    attempted = current ? frameAtProgress() : 1;
 
     try {
-      const blob = await load(attempted);
+      const blob = await load(active, attempted);
       if (signal.aborted) return;
       if (!blob) throw new Error('No se pudo cargar el cuadro del Hero.');
 
       const bitmap = await createImageBitmap(blob);
-      try {
-        if (signal.aborted) return;
-        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      } finally {
+      if (signal.aborted) {
         bitmap.close();
+        return;
       }
+      current?.close();
+      current = bitmap;
+      redraw();
+      canvas.setAttribute('data-hero-ready', '');
 
-      if (!ready) {
-        ready = true;
-        canvas.setAttribute('data-hero-ready', '');
-        for (let worker = 0; worker < 3; worker++) void preload();
+      if (active.preloadIndex === 1) {
+        for (let worker = 0; worker < 3; worker++) void preload(active);
       }
     } catch {
-      if (!ready && !signal.aborted) {
+      if (!current && !signal.aborted) {
         dispose();
         onUnavailable();
       }
     } finally {
       drawing = false;
-      if (requested !== attempted) void paint();
+      if (frameAtProgress() !== attempted) void paint();
     }
   }
 
+  desktop.addEventListener('change', changeSource);
+  resize.observe(canvas);
   void paint();
   return {
-    show(index: number) {
-      requested = index;
+    show(position: number) {
+      progress = position;
       void paint();
     },
     dispose,
