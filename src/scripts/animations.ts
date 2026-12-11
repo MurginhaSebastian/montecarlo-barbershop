@@ -28,6 +28,15 @@ function navigationBackdrop() {
   });
 }
 
+function heroEntrance() {
+  gsap.fromTo('#inicio [data-hero-stage]', { scale: 1.06 }, {
+    scale: 1, duration: 1.8, ease: 'power2.out', clearProps: 'transform',
+  });
+  return gsap.fromTo('#inicio [data-hero-enter]', { y: 24, opacity: 0 }, {
+    y: 0, opacity: 1, duration: 1.4, stagger: 0.18, ease: 'power3.out', clearProps: 'transform,opacity',
+  });
+}
+
 function heroSequence() {
   const hero = document.querySelector('#inicio[data-hero-pin]');
   const canvas = hero?.querySelector<HTMLCanvasElement>('[data-hero-frames]');
@@ -199,6 +208,7 @@ export function initAnimations(): gsap.MatchMedia {
     navigationEntrance(); counters(); signature();
     return reveals();
   });
+  mm.add('(prefers-reduced-motion: no-preference)', heroEntrance);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => {
     const stopSequence = heroSequence();
     introParallax();

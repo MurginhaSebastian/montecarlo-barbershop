@@ -20,15 +20,15 @@ const [name, descriptor] = hero.titleLines;
 
   <div data-hero-copy class="hero-copy relative w-full max-w-[100rem] px-4 text-center">
     <h1>
-      <span class="block"><span data-hero-line class="hero-title block">{name}</span></span>
-      <span class="mt-4 block font-sans text-xs font-semibold tracking-[0.4em] text-white/90 sm:text-sm md:text-base"> {descriptor}</span>
+      <span class="block"><span data-hero-line data-hero-enter class="hero-title block">{name}</span></span>
+      <span data-hero-enter class="mt-4 block font-sans text-xs font-semibold tracking-[0.4em] text-white/90 sm:text-sm md:text-base"> {descriptor}</span>
     </h1>
-    <p data-hero-fade class="mt-6 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/75 sm:text-xs">
+    <p data-hero-fade data-hero-enter class="mt-6 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/75 sm:text-xs">
       {hero.byline}
     </p>
   </div>
 
-  <div data-hero-fade class="hero-reservation absolute inset-x-0 flex justify-center px-4">
+  <div data-hero-fade data-hero-enter class="hero-reservation absolute inset-x-0 flex justify-center px-4">
     <a data-magnetic href={book} target="_blank" rel="noopener noreferrer"
       class="inline-flex min-h-11 items-center border border-white bg-transparent px-5 text-center text-[11px] font-semibold uppercase tracking-[0.13em] text-white transition-opacity hover:opacity-80">
       {hero.bookingLabel}
@@ -59,8 +59,10 @@ const [name, descriptor] = hero.titleLines;
   [data-hero-frames] { display: none; opacity: 0; transition: opacity .2s ease-out; }
   [data-hero-ready] { opacity: 1; }
 
-  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) {
     [data-hero-frames] { display: block; }
+    :global(.js-anim) [data-hero-enter] { opacity: 0; }
+    .hero-reservation:focus-within { opacity: 1 !important; transform: none !important; }
   }
 
   @media (max-height: 400px) {
