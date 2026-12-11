@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { mountHeroSequence } from './hero-sequence';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(sel));
@@ -37,7 +38,7 @@ function heroEntrance() {
   });
 }
 
-function heroSequence() {
+function heroSequence(entrance: gsap.core.Tween) {
   const hero = document.querySelector('#inicio[data-hero-pin]');
   const canvas = hero?.querySelector<HTMLCanvasElement>('[data-hero-frames]');
   const copy = hero?.querySelector('[data-hero-copy]');
@@ -45,6 +46,9 @@ function heroSequence() {
 
   const desktop = matchMedia('(min-width: 768px)');
   const playhead = { position: 0 };
+  let width = window.innerWidth;
+  let height = window.innerHeight;
+  let progressOnResize: number | undefined;
   let timeline: gsap.core.Timeline | undefined;
   const sequence = mountHeroSequence(canvas, desktop, () => {
     timeline?.scrollTrigger?.kill(true, true);
@@ -58,17 +62,35 @@ function heroSequence() {
     scrollTrigger: {
       trigger: hero,
       start: 'top top',
-      end: '+=150%',
+      end: () => desktop.matches ? '+=340%' : '+=240%',
       pin: true,
-      scrub: 0.6,
+      scrub: desktop.matches ? 1.4 : 1,
       refreshPriority: 1,
+      onUpdate: self => {
+        if (self.progress > 0 && entrance.progress() < 1) entrance.progress(1);
+      },
+      onRefreshInit: self => {
+        if (width === window.innerWidth && height === window.innerHeight) return;
+        width = window.innerWidth;
+        height = window.innerHeight;
+        if (self.progress > 0 && self.progress < 1) progressOnResize = self.progress;
+      },
+      onRefresh: self => {
+        self.getTween()?.duration(desktop.matches ? 1.4 : 1);
+        if (progressOnResize === undefined) return;
+        const progress = progressOnResize;
+        progressOnResize = undefined;
+        self.scroll(self.start + (self.end - self.start) * progress);
+        self.update();
+        timeline?.progress(progress);
+      },
     },
   })
     .to(playhead, {
       position: 1, duration: 1,
       onUpdate: () => sequence.show(playhead.position),
     }, 0)
-    .to(copy, { opacity: 0, y: -30, scale: 0.97, duration: 0.5 }, 0);
+    .to(copy, { opacity: 0, y: -28, duration: 0.38 }, 0.12);
   return sequence.dispose;
 }
 
@@ -208,12 +230,8 @@ export function initAnimations(): gsap.MatchMedia {
     navigationEntrance(); counters(); signature();
     return reveals();
   });
-  mm.add('(prefers-reduced-motion: no-preference)', heroEntrance);
-  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => {
-    const stopSequence = heroSequence();
-    introParallax();
-    return stopSequence;
-  });
+  mm.add('(prefers-reduced-motion: no-preference)', () => heroSequence(heroEntrance()));
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', introParallax);
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);
   navigationBackdrop();

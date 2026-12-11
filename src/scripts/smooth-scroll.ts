@@ -7,7 +7,7 @@ export function initSmoothScroll(): Lenis | null {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   gsap.registerPlugin(ScrollTrigger);
   // Lenis ya descuenta html { scroll-padding-top: var(--header-h) }; añadir offset lo duplicaría
-  const lenis = new Lenis({ autoRaf: false, anchors: true });
+  const lenis = new Lenis({ autoRaf: false, anchors: true, lerp: 0.075, wheelMultiplier: 0.85 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
