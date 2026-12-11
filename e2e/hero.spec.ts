@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { business, hero, seo } from '../src/data/barberData';
 import { buildWhatsAppUrl, bookingMessage } from '../src/lib/whatsapp';
+import { HERO_FRAME_COUNT } from '../src/scripts/hero-sequence';
 
 test('la portada muestra el nombre y reserva por WhatsApp', async ({ page }) => {
   await page.goto('/');
@@ -9,6 +10,11 @@ test('la portada muestra el nombre y reserva por WhatsApp', async ({ page }) => 
   expect(await cta.getAttribute('href')).toBe(buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name)));
   await expect(cta).toHaveAttribute('target', '_blank');
   await expect(page.locator('#inicio').getByRole('link')).toHaveCount(1);
+  const headerCta = page.locator('header').getByRole('link', { name: /agendar cita/i });
+  await expect(headerCta).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(headerCta).toHaveCSS('border-top-width', '1px');
+  await expect(headerCta).toHaveCSS('border-top-color', 'rgb(10, 25, 47)');
+  await expect(cta).toHaveCSS('background-color', 'rgb(200, 16, 46)');
 });
 test('Tab llega primero al enlace "Saltar al contenido"', async ({ page }) => {
   await page.goto('/');
@@ -64,6 +70,10 @@ for (const { width, reducedMotion } of [
   { width: 1440, reducedMotion: 'reduce' },
 ] as const) {
   test(`el Hero permanece estático a ${width}px con movimiento ${reducedMotion}`, async ({ page }) => {
+    const frameRequests: string[] = [];
+    page.on('request', request => {
+      if (request.url().includes('/hero-frames/')) frameRequests.push(request.url());
+    });
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion });
     await page.goto('/');
@@ -72,6 +82,8 @@ for (const { width, reducedMotion } of [
       await expect(el).toHaveCSS('opacity', '1');
       await expect(el).toHaveCSS('transform', 'none');
     }
+    await expect(page.locator('[data-hero-frames]')).toBeHidden();
+    expect(frameRequests).toHaveLength(0);
   });
 }
 
@@ -82,6 +94,48 @@ test.describe('Hero sin JavaScript', () => {
     await page.goto('/');
     await expect(page.locator('[data-hero-line]')).toHaveCSS('opacity', '1');
     await expect(page.locator('[data-hero-stage] img')).toBeVisible();
+    await expect(page.locator('[data-hero-frames]')).toHaveCSS('opacity', '0');
     await expect(page.locator('#inicio').getByRole('link', { name: /reservar por whatsapp/i })).toBeVisible();
   });
+});
+
+test('la silla avanza al último cuadro con el escenario fijado y vuelve al inicio', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('[data-hero-frames]');
+  await expect(canvas).toHaveAttribute('data-hero-ready', '');
+  await expect(page.locator('[data-hero-stage]')).toHaveCSS('transform', 'none');
+  const pixelData = () => canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+  const initial = await pixelData();
+  const geometry = await canvas.evaluate(el => {
+    const header = document.querySelector('header')!.offsetHeight;
+    const stage = el.getBoundingClientRect();
+    return { header, start: stage.top - header, height: innerHeight };
+  });
+  const scrollTo = (top: number) => page.evaluate(value => window.scrollTo({ top: value, behavior: 'instant' }), top);
+  await scrollTo(geometry.start + 0.6 * geometry.height);
+  await expect.poll(async () => (await canvas.boundingBox())!.y).toBeCloseTo(geometry.header, 0);
+  await expect.poll(pixelData).not.toBe(initial);
+
+  const finalFrame = await page.evaluate(async index => {
+    const number = String(index).padStart(4, '0');
+    const bitmap = await createImageBitmap(await (await fetch(`/hero-frames/frame-${number}.webp`)).blob());
+    const reference = document.createElement('canvas');
+    reference.width = bitmap.width;
+    reference.height = bitmap.height;
+    reference.getContext('2d', { alpha: false })!.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return reference.toDataURL();
+  }, HERO_FRAME_COUNT);
+  await scrollTo(Math.ceil(geometry.start + 1.2 * geometry.height));
+  await expect.poll(async () => (await pixelData()) === finalFrame).toBe(true);
+  await scrollTo(0);
+  await expect.poll(async () => (await pixelData()) === initial).toBe(true);
+});
+
+test('si falla el primer cuadro, la foto del Hero sigue disponible y el escenario se libera', async ({ page }) => {
+  await page.route('**/hero-frames/frame-0001.webp', route => route.fulfill({ status: 404 }));
+  await page.goto('/');
+  await expect(page.locator('[data-hero-stage] img')).toBeVisible();
+  await expect(page.locator('[data-hero-frames]')).toHaveCSS('opacity', '0');
+  await expect(page.locator('[data-hero-pin]').locator('..')).not.toHaveClass(/pin-spacer/);
 });

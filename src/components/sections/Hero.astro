@@ -36,7 +36,7 @@ const edition = [location, business.foundedYear && `Desde ${business.foundedYear
             sizes="(min-width: 100rem) 1440px, 92vw" class="block size-full object-cover" eager />
         </div>
         <canvas data-hero-frames width="1280" height="720" aria-hidden="true"
-          class="pointer-events-none absolute inset-0 hidden size-full object-cover md:block motion-reduce:hidden"></canvas>
+          class="pointer-events-none absolute inset-0 size-full object-cover"></canvas>
       </div>
     </div>
   </div>
@@ -59,10 +59,11 @@ const edition = [location, business.foundedYear && `Desde ${business.foundedYear
     letter-spacing: -.03em;
   }
 
-  [data-hero-frames] { opacity: 0; transition: opacity .2s ease-out; }
+  [data-hero-frames] { display: none; opacity: 0; transition: opacity .2s ease-out; }
   [data-hero-ready] { opacity: 1; }
 
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    [data-hero-frames] { display: block; }
     :global(.js-anim) [data-hero-line] { opacity: 0; }
   }
 </style>

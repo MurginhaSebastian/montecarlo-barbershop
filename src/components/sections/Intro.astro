@@ -81,10 +81,10 @@ const widths = [320, 480, 640, 960, 1200];
   }
 
   .intro-photo { overflow: hidden; background: var(--color-mist); }
-  .intro-lead { grid-area: 1 / 1 / 11 / 9; }
+  .intro-lead { z-index: 0; grid-area: 1 / 1 / 11 / 9; }
   .intro-detail { grid-area: 2 / 8 / 7 / 13; border: .25rem solid var(--color-paper); }
   .intro-ritual { grid-area: 7 / 9 / 13 / 13; margin-top: .5rem; }
-  .intro-side { grid-area: 8 / 3 / 13 / 9; border: .25rem solid var(--color-paper); }
+  .intro-side { z-index: 1; grid-area: 8 / 3 / 13 / 9; border: .25rem solid var(--color-paper); }
 
   @media (min-width: 48rem) {
     .intro-spread { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
