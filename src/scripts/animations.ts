@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { HERO_FRAME_COUNT, mountHeroSequence } from './hero-sequence';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,8 +19,8 @@ function heroEntrance() {
     .fromTo('#inicio [data-hero-line]', { y: 16, opacity: 0 }, {
       y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity',
     })
-    .fromTo('#inicio [data-hero-stage]', { y: 12, opacity: 0 }, {
-      y: 0, opacity: 1, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity',
+    .fromTo('#inicio [data-hero-stage]', { y: 12 }, {
+      y: 0, duration: 0.65, ease: 'power3.out', clearProps: 'transform',
     }, 0.12);
 }
 
@@ -35,6 +36,34 @@ function heroScroll() {
   })
     .fromTo('#inicio [data-hero-bg]', { scale: 1 }, { scale: 1.12 }, 0)
     .fromTo('#inicio [data-hero-copy]', { y: 0 }, { y: -20 }, 0);
+}
+
+function heroSequence() {
+  const canvas = document.querySelector<HTMLCanvasElement>('#inicio [data-hero-frames]');
+  if (!canvas) return;
+
+  const playhead = { frame: 1 };
+  let trigger: ScrollTrigger | undefined;
+  const sequence = mountHeroSequence(canvas, () => {
+    trigger?.kill();
+    ScrollTrigger.refresh();
+  });
+  if (!sequence) return;
+
+  const tween = gsap.to(playhead, {
+    frame: HERO_FRAME_COUNT,
+    ease: 'none',
+    onUpdate: () => sequence.show(Math.round(playhead.frame)),
+    scrollTrigger: {
+      trigger: '#inicio [data-hero-pin]',
+      start: () => `top top+=${document.querySelector('header')?.offsetHeight ?? 0}`,
+      end: '+=120%',
+      pin: true,
+      scrub: 0.6,
+    },
+  });
+  trigger = tween.scrollTrigger;
+  return sequence.dispose;
 }
 
 function counters() {
@@ -174,9 +203,11 @@ export function initAnimations(): gsap.MatchMedia {
     return reveals();
   });
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => {
+    const stopSequence = heroSequence();
     heroEntrance();
     heroScroll();
     introParallax();
+    return stopSequence;
   });
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);

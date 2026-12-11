@@ -29,10 +29,14 @@ const edition = [location, business.foundedYear && `Desde ${business.foundedYear
       </div>
     </div>
 
-    <div class="hero-stage relative aspect-[4/5] overflow-hidden bg-mist md:aspect-video" data-hero-stage>
-      <div data-hero-bg class="absolute inset-0">
-        <Photo photo={hero.photo} widths={[480, 640, 960, 1280, 1920, 2400]}
-          sizes="(min-width: 100rem) 1440px, 92vw" class="block size-full object-cover" eager />
+    <div data-hero-pin>
+      <div class="hero-stage relative aspect-[4/5] overflow-hidden bg-mist md:aspect-video" data-hero-stage>
+        <div data-hero-bg class="absolute inset-0">
+          <Photo photo={hero.photo} widths={[480, 640, 960, 1280, 1920, 2400]}
+            sizes="(min-width: 100rem) 1440px, 92vw" class="block size-full object-cover" eager />
+        </div>
+        <canvas data-hero-frames width="1280" height="720" aria-hidden="true"
+          class="pointer-events-none absolute inset-0 hidden size-full object-cover md:block motion-reduce:hidden"></canvas>
       </div>
     </div>
   </div>
@@ -55,8 +59,10 @@ const edition = [location, business.foundedYear && `Desde ${business.foundedYear
     letter-spacing: -.03em;
   }
 
+  [data-hero-frames] { opacity: 0; transition: opacity .2s ease-out; }
+  [data-hero-ready] { opacity: 1; }
+
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    :global(.js-anim) [data-hero-line],
-    :global(.js-anim) [data-hero-stage] { opacity: 0; }
+    :global(.js-anim) [data-hero-line] { opacity: 0; }
   }
 </style>
