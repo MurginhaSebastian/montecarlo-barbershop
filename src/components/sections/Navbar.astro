@@ -11,15 +11,17 @@ import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
 const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
 ---
 
-<header class="fixed inset-x-0 top-0 z-50 h-[var(--header-h)] border-b border-accent/40 bg-paper text-ink backdrop-blur-md">
-  <div class="wrap flex h-full items-center justify-between gap-4">
-    <div data-nav-item><Logo tone="dark" /></div>
+<header data-site-header class="fixed inset-x-0 top-0 z-50 h-[var(--header-h)] bg-transparent text-white">
+  <div data-nav-backdrop aria-hidden="true"
+    class="pointer-events-none absolute inset-0 border-b border-white/10 bg-[#0B1622]/90 backdrop-blur-md"></div>
+  <div class="wrap relative flex h-full items-center justify-between gap-4">
+    <div data-nav-item class="[&_a]:text-white"><Logo tone="light" /></div>
 
     <nav id="nav-principal" aria-label="Principal" class="hidden lg:block">
       <ul class="flex items-center gap-8">
         {navLinks.map((l) => (
           <li data-nav-item>
-            <a href={l.href} class="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.12em] opacity-80 transition-opacity hover:opacity-100">{l.label}</a>
+            <a href={l.href} class="inline-flex min-h-11 items-center text-xs uppercase tracking-[0.12em] transition-opacity hover:opacity-80">{l.label}</a>
           </li>
         ))}
       </ul>
@@ -31,7 +33,7 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
         <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-current" aria-hidden="true"><path d={siInstagram.path} /></svg>
       </a>
       <div data-nav-item class="ml-2 hidden sm:block">
-        <ArrowButton href={book} label="Agendar Cita" tone="dark" variant="outline" size="sm" external />
+        <ArrowButton href={book} label="Agendar Cita" tone="light" variant="outline" size="sm" external />
       </div>
       <button
         id="menu-toggle" data-nav-item type="button" aria-expanded="false" aria-controls="menu-movil"
@@ -44,6 +46,9 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
     </div>
   </div>
 </header>
+<noscript>
+  <style is:inline>[data-site-header] > [data-nav-backdrop] { opacity: 1; }</style>
+</noscript>
 
 <div id="menu-movil" hidden data-lenis-prevent class="fixed inset-0 z-40 overflow-y-auto bg-paper text-ink lg:hidden">
   <div class="wrap flex min-h-full flex-col justify-center gap-8 pb-10 pt-[calc(var(--header-h)+16px)]">
@@ -60,3 +65,9 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
     <SocialLinks tone="dark" class="-ml-3" />
   </div>
 </div>
+
+<style>
+  [data-nav-backdrop] { opacity: 0; transition: opacity .28s ease-out; }
+  [data-nav-scrolled] [data-nav-backdrop],
+  header:has(#menu-toggle[aria-expanded="true"]) [data-nav-backdrop] { opacity: 1; }
+</style>

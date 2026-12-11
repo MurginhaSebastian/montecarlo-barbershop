@@ -14,6 +14,20 @@ function navigationEntrance() {
   gsap.to(navItems, { y: 0, opacity: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out', clearProps: 'transform' });
 }
 
+function navigationBackdrop() {
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (!header) return;
+
+  const sync = (trigger: ScrollTrigger) => header.toggleAttribute('data-nav-scrolled', trigger.scroll() >= trigger.start);
+  ScrollTrigger.create({
+    trigger: '#nosotros',
+    start: () => `top top+=${header.offsetHeight}`,
+    end: 'max',
+    onToggle: sync,
+    onRefresh: sync,
+  });
+}
+
 function heroEntrance() {
   gsap.timeline()
     .fromTo('#inicio [data-hero-line]', { y: 16, opacity: 0 }, {
@@ -211,6 +225,7 @@ export function initAnimations(): gsap.MatchMedia {
   });
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);
+  navigationBackdrop();
   document.documentElement.classList.remove('js-anim');
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => {

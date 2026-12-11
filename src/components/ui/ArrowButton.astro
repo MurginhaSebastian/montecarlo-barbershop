@@ -10,8 +10,12 @@ const tones = {
   light: 'border-white text-white hover:border-accent hover:bg-accent',
   dark: 'border-ink text-ink hover:border-accent hover:bg-accent hover:text-white',
 };
+const outline = {
+  light: 'border-white bg-transparent text-white hover:opacity-80',
+  dark: 'border-ink bg-transparent text-ink hover:bg-ink/5',
+};
 const appearance = variant === 'outline'
-  ? 'border-ink bg-transparent text-ink hover:bg-ink/5'
+  ? outline[tone]
   : href.startsWith('https://wa.me/')
     ? 'bg-booking border-booking text-paper hover:brightness-90'
     : tones[tone];
