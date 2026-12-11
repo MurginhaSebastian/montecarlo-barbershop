@@ -51,6 +51,7 @@ function heroSequence() {
       end: '+=150%',
       pin: true,
       scrub: 0.6,
+      refreshPriority: 1,
     },
   })
     .to(playhead, {

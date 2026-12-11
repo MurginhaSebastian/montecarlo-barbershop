@@ -28,7 +28,8 @@ const appearance = variant === 'outline'
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
   class:list={[
-    'group inline-flex h-12 items-stretch border text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-300 active:scale-[0.98]',
+    'group inline-flex h-12 items-stretch border text-xs font-semibold uppercase tracking-[0.12em] duration-300 active:scale-[0.98]',
+    variant === 'outline' && tone === 'light' ? 'transition-opacity' : 'transition-colors',
     appearance,
   ]}
 >
