@@ -7,7 +7,7 @@ const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = do
   Array.from(root.querySelectorAll<T>(sel));
 
 function hero() {
-  // Solo los visibles: los del menú móvil y los display:none no deben sumar stagger
+  // Solo los visibles: los del menÃº mÃ³vil y los display:none no deben sumar stagger
   const navItems = all('[data-nav-item]').filter((el) => !el.closest('#menu-movil') && el.getClientRects().length > 0);
   const lines = all('[data-hero-line]');
   const fades = all('[data-hero-fade]');
@@ -47,7 +47,7 @@ function reveals() {
     const onFocus = (e: FocusEvent) => { const i = items.findIndex((it) => it.contains(e.target as Node)); if (i >= 0) show(items.slice(0, i + 1)); };
     group.addEventListener('focusin', onFocus);
     ScrollTrigger.batch(items, { start: 'top 88%', once: true, onEnter: show });
-    // Carga con ancla o scroll restaurado: lo que ya quedó por encima, o no puede llegar a "top 88%", se revela igual
+    // Carga con ancla o scroll restaurado: lo que ya quedÃ³ por encima, o no puede llegar a "top 88%", se revela igual
     const sweep = () => show(items.filter((e) => e.getBoundingClientRect().top < innerHeight * 0.88));
     ScrollTrigger.addEventListener('refresh', sweep);
     const end = ScrollTrigger.create({ start: 'max', onEnter: () => show(items), onRefresh: (st) => st.progress === 1 && show(items) });
@@ -93,9 +93,8 @@ function rivieraMotion() {
   }
 
   for (const scene of all<SVGSVGElement>('[data-engraving]')) {
-    const cover = scene.dataset.engraving === 'monaco';
-    const total = cover ? 3.2 : 2.4;
-    const draw = cover ? gsap.timeline() : gsap.timeline({
+    const total = 2.4;
+    const draw = gsap.timeline({
       scrollTrigger: { trigger: scene, start: 'clamp(top 95%)', once: true },
     });
     const groups = Array.from(scene.children).filter(group => group.childElementCount);
@@ -136,7 +135,7 @@ function magnetic() {
       xTo(clamp((e.clientX - (r.left + r.width / 2)) * 0.25));
       yTo(clamp((e.clientY - (r.top + r.height / 2)) * 0.25));
     };
-    // clearProps deja el botón sin transform en reposo
+    // clearProps deja el botÃ³n sin transform en reposo
     const leave = () => gsap.to(el, { x: 0, y: 0, duration: 0.4, ease: 'power3.out', overwrite: true, clearProps: 'transform' });
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerleave', leave);
@@ -161,8 +160,8 @@ export function initAnimations(): gsap.MatchMedia {
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => {
     ScrollTrigger.refresh();
-    // refresh() hace scrollTo(0,0) y cancela el salto al ancla del navegador si este aún no ocurrió: lo repetimos
-    // solo si el salto se perdió (scrollY ~0): si ya hay scroll, el usuario se movió y no hay que devolverlo
+    // refresh() hace scrollTo(0,0) y cancela el salto al ancla del navegador si este aÃºn no ocurriÃ³: lo repetimos
+    // solo si el salto se perdiÃ³ (scrollY ~0): si ya hay scroll, el usuario se moviÃ³ y no hay que devolverlo
     if (location.hash && scrollY < 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   });
   return mm;

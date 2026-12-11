@@ -1,6 +1,4 @@
 ---
-import RivieraTool from "../ui/RivieraTool.astro";
-import RivieraEngraving from "../ui/RivieraEngraving.astro";
 import Photo from '../ui/Photo.astro';
 import ArrowButton from '../ui/ArrowButton.astro';
 import SocialLinks from '../ui/SocialLinks.astro';
@@ -13,10 +11,6 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
 ---
 
 <section id="inicio" class="relative isolate overflow-hidden bg-paper text-ink">
-  <RivieraTool kind="shears" />
-  <RivieraTool kind="razor" />
-  <RivieraTool kind="clipper" />
-  <RivieraEngraving scene="monaco" />
   <div class="hero-composition wrap relative">
   <div class="hero-arch"><div data-hero-bg class="h-full">
     <Photo photo={hero.photo} widths={[640, 960, 1280, 1920, 2400]} sizes="100vw" class="h-full w-full object-cover" eager />
@@ -49,7 +43,7 @@ const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
   </div>
 
   <div data-hero-fade class="absolute bottom-0 left-1/2 z-10 -translate-x-1/2">
-    <a href="#nosotros" aria-label="Scroll: bajar a la presentación"
+    <a href="#nosotros" aria-label="Scroll: bajar a la presentaciÃ³n"
        class="flex h-[72px] w-36 items-center justify-center rounded-t-full bg-ink pt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white">SCROLL</a>
   </div>
 </section>
