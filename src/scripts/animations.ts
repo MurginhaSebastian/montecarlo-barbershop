@@ -23,6 +23,20 @@ function heroEntrance() {
     }, 0.12);
 }
 
+function heroScroll() {
+  gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: '#inicio',
+      start: 'top top',
+      end: 'bottom 30%',
+      scrub: 1,
+    },
+  })
+    .fromTo('#inicio [data-hero-bg]', { scale: 1 }, { scale: 1.12 }, 0)
+    .fromTo('#inicio [data-hero-copy]', { y: 0 }, { y: -20 }, 0);
+}
+
 function counters() {
   all('[data-counter]').forEach((el) => {
     gsap.from(el, {
@@ -153,7 +167,10 @@ export function initAnimations(): gsap.MatchMedia {
     navigationEntrance(); counters(); signature();
     return reveals();
   });
-  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', heroEntrance);
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => {
+    heroEntrance();
+    heroScroll();
+  });
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', parallax);
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);
