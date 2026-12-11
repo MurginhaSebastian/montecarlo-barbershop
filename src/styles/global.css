@@ -39,21 +39,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-transform:
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-.hero-composition { display:grid; align-items:center; gap:2rem; padding-top:calc(var(--header-h) + 3rem); padding-bottom:6rem; }
-.hero-copy { grid-row:1; }
-.hero-arch { height:clamp(19rem,48vw,36rem); border:1px solid var(--color-accent); padding:8px; border-radius:9999px 9999px 0 0; }
-.hero-arch > div { border-radius:inherit; overflow:hidden; }
-.hero-arch img { filter:sepia(.28); }
-.hero-copy > p:first-child::before { content:"◆"; color:var(--color-accent); margin-right:.75rem; }
 footer svg { color:var(--color-accent); }
-@media(min-width:768px) {
- .hero-composition { grid-template-columns:1.2fr 1fr; min-height:94svh; }
- .hero-copy { grid-column:1; }
- .hero-arch { grid-column:2; grid-row:1; }
-}
 
 @media(min-width:1024px) {
  main > .isolate .wrap { width:calc(100% - min(16vw, 260px)); }
 }
-
-#inicio { overflow-anchor: none; }

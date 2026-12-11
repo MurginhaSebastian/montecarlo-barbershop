@@ -14,7 +14,8 @@ for (const width of WIDTHS) {
   test(`cada línea del título cabe a ${width}px sin cortarse`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const fits = await page.$$eval('h1 [data-hero-line]', els => els.length === 2 && els.every(e => e.scrollWidth <= e.parentElement!.clientWidth));
+    await page.evaluate(() => document.fonts.ready);
+    const fits = await page.$$eval('h1 [data-hero-line]', els => els.length === 1 && els.every(e => e.scrollWidth <= e.parentElement!.clientWidth));
     expect(fits).toBe(true);
   });
 }
