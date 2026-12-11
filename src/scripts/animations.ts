@@ -6,22 +6,21 @@ gsap.registerPlugin(ScrollTrigger);
 const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(sel));
 
-function hero() {
+function navigationEntrance() {
   // Solo los visibles: los del menÃº mÃ³vil y los display:none no deben sumar stagger
   const navItems = all('[data-nav-item]').filter((el) => !el.closest('#menu-movil') && el.getClientRects().length > 0);
-  const lines = all('[data-hero-line]');
-  const fades = all('[data-hero-fade]');
-  const bg = all('[data-hero-bg]');
   gsap.set(navItems, { y: -16, opacity: 0 });
-  gsap.set(lines, { yPercent: 110 });
-  gsap.set(fades, { y: 20, opacity: 0 });
-  gsap.set(bg, { scale: 1.1 });
-  document.documentElement.classList.remove('js-anim');
+  gsap.to(navItems, { y: 0, opacity: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out', clearProps: 'transform' });
+}
+
+function heroEntrance() {
   gsap.timeline()
-    .to(navItems, { y: 0, opacity: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out', clearProps: 'transform' })
-    .to(bg, { scale: 1, duration: 2.2, ease: 'power2.out', clearProps: 'transform' }, '<')
-    .to(lines, { yPercent: 0, stagger: 0.12, duration: 1, ease: 'power4.out' }, 0.3)
-    .to(fades, { y: 0, opacity: 1, stagger: 0.08, duration: 0.6, ease: 'power3.out', clearProps: 'transform' }, '-=1');
+    .fromTo('#inicio [data-hero-line]', { y: 16, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity',
+    })
+    .fromTo('#inicio [data-hero-stage]', { y: 12, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity',
+    }, 0.12);
 }
 
 function counters() {
@@ -151,12 +150,14 @@ function magnetic() {
 export function initAnimations(): gsap.MatchMedia {
   const mm = gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    hero(); counters(); signature();
+    navigationEntrance(); counters(); signature();
     return reveals();
   });
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', heroEntrance);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', parallax);
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);
+  document.documentElement.classList.remove('js-anim');
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => {
     ScrollTrigger.refresh();

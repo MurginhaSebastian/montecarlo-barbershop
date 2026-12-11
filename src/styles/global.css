@@ -33,7 +33,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-transform:
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 ::selection { background: var(--color-ink); color: var(--color-paper); }
 
-.js-anim [data-hero-line], .js-anim [data-hero-fade], .js-anim [data-nav-item] { opacity: 0; }
+.js-anim [data-nav-item] { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

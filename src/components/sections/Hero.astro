@@ -54,4 +54,9 @@ const edition = [location, business.foundedYear && `Desde ${business.foundedYear
     line-height: .88;
     letter-spacing: -.03em;
   }
+
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    :global(.js-anim) [data-hero-line],
+    :global(.js-anim) [data-hero-stage] { opacity: 0; }
+  }
 </style>
