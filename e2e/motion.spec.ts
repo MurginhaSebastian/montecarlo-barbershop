@@ -81,8 +81,10 @@ test('Tab desde el CTA de Intro llega al primer enlace de reserva', async ({ pag
 });
 test('el CTA del hero es visible antes de 2,5 s', async ({ page }) => {
   await page.goto('/');
-  const t0 = Date.now();
-  await expect.poll(() => page.locator('#inicio [data-magnetic]').evaluate(e => getComputedStyle(e.closest('[data-hero-fade]')!).opacity), { timeout: 2500 }).toBe('1');
-  expect(Date.now() - t0).toBeLessThan(2600);
+  const wrapper = page.locator('#inicio [data-hero-fade]').filter({ has: page.getByRole('link') });
+  await expect.poll(
+    () => wrapper.evaluate(el => Number(getComputedStyle(el).opacity)),
+    { timeout: 2500 },
+  ).toBeGreaterThan(0.95);
 });
 

@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import { business, hero, seo } from '../src/data/barberData';
 import { buildWhatsAppUrl, bookingMessage } from '../src/lib/whatsapp';
-import { HERO_FRAME_COUNT } from '../src/scripts/hero-sequence';
+import { HERO_FRAME_COUNT, HERO_MOBILE_FRAME_COUNT } from '../src/scripts/hero-sequence';
 
 test('la portada muestra el nombre y reserva por WhatsApp', async ({ page }) => {
   await page.goto('/');
@@ -59,20 +59,32 @@ test('la cabecera se oscurece al salir del Hero y recupera su transparencia al v
   await expect(backdrop).toHaveCSS('opacity', '0');
 });
 
-for (const { width, reducedMotion } of [
-  { width: 767, reducedMotion: 'no-preference' },
-  { width: 1440, reducedMotion: 'reduce' },
-] as const) {
-  test(`el Hero permanece estático a ${width}px con movimiento ${reducedMotion}`, async ({ page }) => {
+test('el título entra antes que el descriptor, la firma y la reserva', async ({ page }) => {
+  const start = new Date('2026-12-11T12:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
+  await page.goto('/');
+  const positions = page.locator('[data-hero-enter]');
+  await page.clock.runFor(300);
+  const opacities = await positions.evaluateAll(elements => elements.map(el => Number(getComputedStyle(el).opacity)));
+  expect(opacities[0]).toBeGreaterThan(opacities[1]);
+  expect(opacities[1]).toBeGreaterThan(0);
+  expect(opacities.slice(2)).toEqual([0, 0]);
+  await page.clock.runFor(2000);
+  for (const element of await positions.all()) await expect(element).toHaveCSS('opacity', '1');
+});
+
+for (const width of [390, 1440]) {
+  test(`el Hero permanece estático a ${width}px con movimiento reducido`, async ({ page }) => {
     const frameRequests: string[] = [];
     page.on('request', request => {
-      if (request.url().includes('/hero-frames/')) frameRequests.push(request.url());
+      if (/\/hero-frames(?:-mobile)?\//.test(request.url())) frameRequests.push(request.url());
     });
     await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ reducedMotion });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
-    for (const el of await page.locator('#inicio :is([data-hero-line], [data-hero-stage], [data-hero-bg], [data-hero-copy])').all()) {
+    for (const el of await page.locator('#inicio :is([data-hero-enter], [data-hero-stage], [data-hero-bg], [data-hero-copy])').all()) {
       await expect(el).toHaveCSS('opacity', '1');
       await expect(el).toHaveCSS('transform', 'none');
     }
@@ -94,47 +106,96 @@ test.describe('Hero sin JavaScript', () => {
   });
 });
 
+function renderedPixels(canvas: Locator) {
+  return canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+}
+
+async function referencePixels(canvas: Locator, frame: string) {
+  return canvas.evaluate(async (el, asset) => {
+    const bitmap = await createImageBitmap(await (await fetch(asset)).blob());
+    const reference = document.createElement('canvas');
+    reference.width = (el as HTMLCanvasElement).width;
+    reference.height = (el as HTMLCanvasElement).height;
+    const scale = Math.max(reference.width / bitmap.width, reference.height / bitmap.height);
+    const width = bitmap.width * scale;
+    const height = bitmap.height * scale;
+    reference.getContext('2d', { alpha: false })!
+      .drawImage(bitmap, (reference.width - width) / 2, (reference.height - height) / 2, width, height);
+    bitmap.close();
+    return reference.toDataURL();
+  }, frame);
+}
+
 test('la silla avanza al último cuadro con el escenario fijado y vuelve al inicio', async ({ page }) => {
   await page.goto('/');
   const canvas = page.locator('[data-hero-frames]');
   await expect(canvas).toHaveAttribute('data-hero-ready', '');
   await expect(page.locator('[data-hero-stage]')).toHaveCSS('transform', 'none');
-  const pixelData = () => canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+  const pixelData = () => renderedPixels(canvas);
   const initial = await pixelData();
-  const distance = await page.evaluate(() => innerHeight * 1.5);
+  const distance = await page.evaluate(() => innerHeight * 3.4);
   const scrollTo = (top: number) => page.evaluate(value => window.scrollTo({ top: value, behavior: 'instant' }), top);
   const copy = page.locator('[data-hero-copy]');
   const textMotion = () => copy.evaluate(el => {
     const style = getComputedStyle(el);
     const matrix = new DOMMatrix(style.transform);
-    return { opacity: Number(style.opacity), scale: matrix.a, y: matrix.m42 };
+    return { opacity: Number(style.opacity), y: matrix.m42 };
   });
-  await scrollTo(distance / 4);
+  await scrollTo(distance * 0.10);
   await expect.poll(async () => (await canvas.boundingBox())!.y).toBeCloseTo(0, 0);
   await expect(canvas).toHaveCSS('object-fit', 'cover');
   await expect(page.locator('[data-nav-backdrop]')).toHaveCSS('opacity', '0');
   await expect.poll(pixelData).not.toBe(initial);
+  await expect(copy).toHaveCSS('opacity', '1');
+  await scrollTo(distance * 0.31);
   await expect.poll(async () => (await textMotion()).opacity).toBeCloseTo(0.5, 1);
   await scrollTo(Math.ceil(distance / 2));
   await expect(copy).toHaveCSS('opacity', '0');
-  expect((await textMotion()).scale).toBeCloseTo(0.97, 2);
-  expect((await textMotion()).y).toBeCloseTo(-30, 0);
+  expect((await textMotion()).y).toBeCloseTo(-28, 0);
 
-  const finalFrame = await page.evaluate(async index => {
-    const number = String(index).padStart(4, '0');
-    const bitmap = await createImageBitmap(await (await fetch(`/hero-frames/frame-${number}.webp`)).blob());
-    const reference = document.createElement('canvas');
-    reference.width = bitmap.width;
-    reference.height = bitmap.height;
-    reference.getContext('2d', { alpha: false })!.drawImage(bitmap, 0, 0);
-    bitmap.close();
-    return reference.toDataURL();
-  }, HERO_FRAME_COUNT);
+  const finalFrame = await referencePixels(canvas, `/hero-frames/frame-${String(HERO_FRAME_COUNT).padStart(4, '0')}.webp`);
   await scrollTo(Math.ceil(distance));
   await expect.poll(async () => (await pixelData()) === finalFrame).toBe(true);
   await scrollTo(0);
   await expect.poll(async () => (await pixelData()) === initial).toBe(true);
   await expect(copy).toHaveCSS('opacity', '1');
+});
+
+test.describe('secuencia táctil', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+
+  test('carga los cuadros ligeros y conserva la escena al girar el móvil', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', request => {
+      const path = new URL(request.url()).pathname;
+      if (/\/hero-frames(?:-mobile)?\//.test(path)) requests.push(path);
+    });
+    await page.goto('/');
+    const canvas = page.locator('[data-hero-frames]');
+    await expect(canvas).toHaveAttribute('data-hero-ready', '');
+    await expect(canvas).toHaveAttribute('width', '780');
+    await expect(canvas).toHaveAttribute('height', '1688');
+    await expect(page.locator('[data-hero-stage]')).toHaveCSS('transform', 'none');
+    expect(requests[0]).toBe('/hero-frames-mobile/frame-0001.webp');
+    expect(requests.every(path => path.startsWith('/hero-frames-mobile/'))).toBe(true);
+    expect(await renderedPixels(canvas)).toBe(await referencePixels(canvas, '/hero-frames-mobile/frame-0001.webp'));
+
+    const position = 0.6;
+    const mobileFrame = 1 + Math.round(position * (HERO_MOBILE_FRAME_COUNT - 1));
+    const middle = await referencePixels(canvas, `/hero-frames-mobile/frame-${String(mobileFrame).padStart(4, '0')}.webp`);
+    await page.evaluate(progress => window.scrollTo({ top: Math.round(innerHeight * 2.4 * progress), behavior: 'instant' }), position);
+    await expect.poll(async () => (await renderedPixels(canvas)) === middle).toBe(true);
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(canvas).toHaveAttribute('width', '1688');
+    await expect(canvas).toHaveAttribute('height', '780');
+    const desktopFrame = 1 + Math.round(position * (HERO_FRAME_COUNT - 1));
+    const rotated = await referencePixels(canvas, `/hero-frames/frame-${String(desktopFrame).padStart(4, '0')}.webp`);
+    await expect.poll(async () => (await renderedPixels(canvas)) === rotated).toBe(true);
+    await expect.poll(() => page.evaluate(progress => Math.abs(scrollY - innerHeight * 3.4 * progress), position)).toBeLessThan(2);
+    await expect.poll(async () => (await canvas.boundingBox())!.y).toBeCloseTo(0, 0);
+    await expect(page.locator('[data-hero-copy]')).toHaveCSS('opacity', '0');
+  });
 });
 
 test('si falla el primer cuadro, la foto del Hero sigue disponible y el escenario se libera', async ({ page }) => {
@@ -148,7 +209,7 @@ test('si falla el primer cuadro, la foto del Hero sigue disponible y el escenari
 test('activar movimiento reducido durante la secuencia restaura el título y libera el Hero', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-hero-frames]')).toHaveAttribute('data-hero-ready', '');
-  await page.evaluate(() => window.scrollTo({ top: innerHeight, behavior: 'instant' }));
+  await page.evaluate(() => window.scrollTo({ top: innerHeight * 2, behavior: 'instant' }));
   const copy = page.locator('[data-hero-copy]');
   await expect(copy).toHaveCSS('opacity', '0');
   await page.emulateMedia({ reducedMotion: 'reduce' });
