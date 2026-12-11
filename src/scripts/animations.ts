@@ -80,12 +80,18 @@ function signature() {
   });
 }
 
-function parallax() {
-  all('[data-parallax]').forEach((el) => {
-    gsap.to(el, {
-      yPercent: -12 * Number(el.dataset.parallax || 1), ease: 'none',
-      scrollTrigger: { trigger: '#nosotros', start: 'top bottom', end: 'bottom top', scrub: 1.2 },
-    });
+function introParallax() {
+  const collage = document.querySelector('#nosotros [data-intro-collage]');
+  if (!collage) return;
+
+  const layers = all('[data-parallax]', collage);
+  const distance = (index: number, layer: HTMLElement) =>
+    (index === 1 ? 11 : -11) * Number(layer.dataset.parallax);
+
+  gsap.fromTo(layers, { y: (index: number, layer: HTMLElement) => -distance(index, layer) }, {
+    y: distance,
+    ease: 'none',
+    scrollTrigger: { trigger: collage, start: 'top bottom', end: 'bottom 25%', scrub: 0.8 },
   });
 }
 
@@ -170,8 +176,8 @@ export function initAnimations(): gsap.MatchMedia {
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => {
     heroEntrance();
     heroScroll();
+    introParallax();
   });
-  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', parallax);
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);
   document.documentElement.classList.remove('js-anim');
