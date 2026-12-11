@@ -33,10 +33,10 @@ export const navLinks: { label: string; href: `#${string}` }[] = [
   { label: 'Contacto', href: '#contacto' },
 ];
 
-export const hero: { eyebrow: string; titleLines: [string, string]; subtitle: string; photo: Photo } = {
-  eyebrow: 'Tu barbero personal',
+export const hero: { titleLines: [string, string]; byline: string; bookingLabel: string; photo: Photo } = {
   titleLines: ['Montecarlo', 'Barbershop'],
-  subtitle: `Cortes, barba y afeitado clásico en ${business.address.district}, ${business.address.city}.`,
+  byline: 'By: Johao Bautista',
+  bookingLabel: 'Reservar por WhatsApp',
   photo: { file: 'hero.jpg', alt: 'Interior de una barbería con sillas de corte y plantas, en penumbra' },
 };
 

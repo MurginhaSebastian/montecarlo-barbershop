@@ -1,69 +1,70 @@
 ---
 import Photo from '../ui/Photo.astro';
-import ArrowButton from '../ui/ArrowButton.astro';
 import { business, hero } from '../../data/barberData';
 import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
 
 const book = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name));
 const [name, descriptor] = hero.titleLines;
-const location = [business.address.district, business.address.city].filter(Boolean).join(', ');
-const edition = [location, business.foundedYear && `Desde ${business.foundedYear}`].filter(Boolean).join(' / ');
 ---
 
-<section id="inicio" class="min-h-svh bg-paper text-ink">
-  <div class="hero-composition">
-    <div class="hero-copy" data-hero-copy>
-      <p data-hero-fade class="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-muted">
-        {edition || hero.eyebrow}
-      </p>
-      <h1 class="hero-title mt-3">
-        <span class="block"><span data-hero-line class="block">{name}</span></span>
-        <span class="sr-only"> {descriptor}</span>
-      </h1>
-
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-ink/20 py-3 md:mt-5">
-        <p data-hero-fade class="max-w-prose text-sm text-muted">{hero.subtitle}</p>
-        <div data-hero-fade>
-          <ArrowButton href={book} label="Reservar por WhatsApp" tone="dark" external />
-        </div>
-      </div>
+<section id="inicio" data-hero-pin class="relative grid h-svh w-full place-items-center overflow-hidden bg-black text-white">
+  <div data-hero-stage class="absolute inset-0 overflow-hidden">
+    <div data-hero-bg class="absolute inset-0">
+      <Photo photo={hero.photo} widths={[480, 640, 960, 1280, 1920, 2400]}
+        sizes="100vw" class="block size-full object-cover" eager />
     </div>
+    <canvas data-hero-frames width="1280" height="720" aria-hidden="true"
+      class="pointer-events-none absolute inset-0 size-full object-cover"></canvas>
+    <div class="hero-shade pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  </div>
 
-    <div data-hero-pin>
-      <div class="hero-stage relative aspect-[4/5] overflow-hidden bg-mist md:aspect-video" data-hero-stage>
-        <div data-hero-bg class="absolute inset-0">
-          <Photo photo={hero.photo} widths={[480, 640, 960, 1280, 1920, 2400]}
-            sizes="(min-width: 100rem) 1440px, 92vw" class="block size-full object-cover" eager />
-        </div>
-        <canvas data-hero-frames width="1280" height="720" aria-hidden="true"
-          class="pointer-events-none absolute inset-0 size-full object-cover"></canvas>
-      </div>
-    </div>
+  <div data-hero-copy class="hero-copy relative w-full max-w-[100rem] px-4 text-center">
+    <h1>
+      <span class="block"><span data-hero-line class="hero-title block">{name}</span></span>
+      <span class="mt-4 block font-sans text-xs font-semibold tracking-[0.4em] text-white/90 sm:text-sm md:text-base"> {descriptor}</span>
+    </h1>
+    <p data-hero-fade class="mt-6 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/80 sm:text-xs">
+      {hero.byline}
+    </p>
+  </div>
+
+  <div data-hero-fade class="hero-reservation absolute inset-x-0 flex justify-center px-4">
+    <a data-magnetic href={book} target="_blank" rel="noopener noreferrer"
+      class="inline-flex min-h-11 items-center border border-white bg-transparent px-5 text-center text-[11px] font-semibold uppercase tracking-[0.13em] text-white transition-opacity hover:opacity-80">
+      {hero.bookingLabel}
+    </a>
   </div>
 </section>
 
 <style>
   #inicio { overflow-anchor: none; }
 
-  .hero-composition {
-    max-width: 100rem;
-    margin-inline: auto;
-    padding: calc(var(--header-h) + clamp(1rem, 2.5vh, 1.75rem)) clamp(1rem, 4vw, 5rem) clamp(2.5rem, 6vh, 4rem);
+  .hero-copy {
+    container-type: inline-size;
+    text-shadow: 0 2px 18px rgb(0 0 0 / .65);
   }
-
-  .hero-copy { container-type: inline-size; }
 
   .hero-title {
-    font-size: min(clamp(3.2rem, 11vw, 9.5rem), 14cqi);
-    line-height: .88;
-    letter-spacing: -.03em;
+    font-size: min(clamp(3rem, 9vw, 8.5rem), 14cqi);
+    line-height: .9;
+    letter-spacing: -.02em;
   }
+
+  .hero-shade {
+    background: linear-gradient(180deg, rgb(0 0 0 / .60), rgb(0 0 0 / .32) 45%, rgb(0 0 0 / .56));
+  }
+
+  .hero-reservation { bottom: max(clamp(1rem, 5svh, 3rem), env(safe-area-inset-bottom)); }
 
   [data-hero-frames] { display: none; opacity: 0; transition: opacity .2s ease-out; }
   [data-hero-ready] { opacity: 1; }
 
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
     [data-hero-frames] { display: block; }
-    :global(.js-anim) [data-hero-line] { opacity: 0; }
+  }
+
+  @media (max-height: 400px) {
+    .hero-title { font-size: min(12svh, 14cqi); }
+    .hero-copy { padding-top: var(--header-h); padding-bottom: 3.5rem; }
   }
 </style>
