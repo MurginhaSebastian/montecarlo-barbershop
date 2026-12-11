@@ -3,12 +3,18 @@ import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 
 interface Props {
   href: string; label: string; tone: 'light' | 'dark'; size?: 'md' | 'sm'; external?: boolean; ariaLabel?: string;
+  variant?: 'outline';
 }
-const { href, label, tone, size = 'md', external = false, ariaLabel } = Astro.props;
+const { href, label, tone, size = 'md', external = false, ariaLabel, variant } = Astro.props;
 const tones = {
   light: 'border-white text-white hover:border-accent hover:bg-accent',
   dark: 'border-ink text-ink hover:border-accent hover:bg-accent hover:text-white',
 };
+const appearance = variant === 'outline'
+  ? 'border-ink bg-transparent text-ink hover:bg-ink/5'
+  : href.startsWith('https://wa.me/')
+    ? 'bg-booking border-booking text-paper hover:brightness-90'
+    : tones[tone];
 ---
 
 <a
@@ -19,7 +25,7 @@ const tones = {
   rel={external ? 'noopener noreferrer' : undefined}
   class:list={[
     'group inline-flex h-12 items-stretch border text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-300 active:scale-[0.98]',
-    href.startsWith('https://wa.me/') ? 'bg-booking border-booking text-paper hover:brightness-90' : tones[tone],
+    appearance,
   ]}
 >
   <span class:list={['flex items-center', size === 'sm' ? 'px-4' : 'px-6 sm:px-8']}>{label}</span>
