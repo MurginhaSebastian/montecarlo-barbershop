@@ -3,7 +3,6 @@ import RivieraTool from "../ui/RivieraTool.astro";
 import RivieraEngraving from "../ui/RivieraEngraving.astro";
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import SectionHeading from '../ui/SectionHeading.astro';
-import ServiceIcon from '../ui/ServiceIcon.astro';
 import { services, business } from '../../data/barberData';
 import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
 import { formatPrice } from '../../lib/format';
@@ -17,7 +16,6 @@ import { formatPrice } from '../../lib/format';
     <div data-reveal-group class="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {services.map((s) => (
         <article data-reveal class="flex flex-col items-start border border-accent/60 bg-mist p-6">
-          <ServiceIcon icon={s.icon} class="text-accent" />
           <h3 class="mt-6 text-lg">{s.name}</h3>
           <p class="mt-3 text-sm leading-relaxed text-muted">{s.description}</p>
           <p class="mt-auto pt-5 font-sans text-lg font-bold tracking-[-0.01em]">{formatPrice(s.price)}</p>

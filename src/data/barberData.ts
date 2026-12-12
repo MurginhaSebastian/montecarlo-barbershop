@@ -65,22 +65,66 @@ export const metrics: Metric[] = [ // REEMPLAZAR: confirmar las cifras
 
 // Precios: REEMPLAZAR todos por los reales.
 export const services: Service[] = [
-  { id: 'corte-clasico', name: 'Corte clásico / Fade', price: 35, icon: 'scissors',
-    description: 'Corte a tijera o máquina, con degradado a tu medida.' },
-  { id: 'arreglo-barba', name: 'Arreglo de barba', price: 25, icon: 'beard',
-    description: 'Perfilado y recorte de barba con navaja.' },
-  { id: 'afeitado-toalla', name: 'Afeitado con toalla caliente', price: 30, icon: 'towel',
-    description: 'Afeitado a navaja con toallas calientes y espuma.' },
-  { id: 'diseno-bigote', name: 'Diseño de bigote', price: 15, icon: 'mustache',
-    description: 'Recorte y forma del bigote según tu rostro.' },
-  { id: 'limpieza-facial', name: 'Limpieza facial', price: 40, icon: 'face',
-    description: 'Limpieza profunda de la piel con vapor y mascarilla.' },
-  { id: 'lavado-capilar', name: 'Lavado capilar', price: 15, icon: 'wash',
-    description: 'Lavado con masaje en el cuero cabelludo.' },
-  { id: 'corte-infantil', name: 'Corte infantil', price: 25, icon: 'kid',
-    description: 'Corte para niños con paciencia y mano ligera.' },
-  { id: 'combo-completo', name: 'Combo completo', price: 70, icon: 'combo',
-    description: 'Corte, barba y toalla caliente en una sola cita.' },
+  {
+    id: 'fade', index: '01', category: 'Cortes de cabello',
+    name: 'Degradado (Fade)', price: 35,
+    description: 'Transición progresiva de corto a largo en laterales y nuca, adaptable a nivel bajo, medio o alto.',
+    photo: { file: 'servicio-fade.jpg', alt: 'Foto de referencia para Degradado (Fade)' },
+  },
+  {
+    id: 'taper-fade', index: '02', category: 'Cortes de cabello',
+    name: 'Taper fade', price: 35,
+    description: 'Degradado suave y localizado únicamente en las patillas y la nuca para un acabado natural y limpio.',
+    photo: { file: 'servicio-taper-fade.jpg', alt: 'Foto de referencia para Taper fade' },
+  },
+  {
+    id: 'buzz-cut', index: '03', category: 'Cortes de cabello',
+    name: 'Buzz cut', price: 35,
+    description: 'Corte rapado uniforme a máquina en toda la cabeza, práctico y de bajo mantenimiento.',
+    photo: { file: 'servicio-buzz-cut.jpg', alt: 'Foto de referencia para Buzz cut' },
+  },
+  {
+    id: 'crew-cut', index: '04', category: 'Cortes de cabello',
+    name: 'Corte militar (Crew cut)', price: 35,
+    description: 'Laterales bien cortos y parte superior ligeramente más larga para un estilo clásico y ordenado.',
+    photo: { file: 'servicio-crew-cut.jpg', alt: 'Foto de referencia para Corte militar (Crew cut)' },
+  },
+  {
+    id: 'french-crop', index: '05', category: 'Cortes de cabello',
+    name: 'French crop', price: 35,
+    description: 'Laterales rebajados con textura en la parte superior y un flequillo corto definido al frente.',
+    photo: { file: 'servicio-french-crop.jpg', alt: 'Foto de referencia para French crop' },
+  },
+  {
+    id: 'mullet', index: '06', category: 'Cortes de cabello',
+    name: 'Mullet', price: 35,
+    description: 'Laterales limpios o con degradado curvo, manteniendo mayor largo y volumen en la zona de la nuca.',
+    photo: { file: 'servicio-mullet.jpg', alt: 'Foto de referencia para Mullet' },
+  },
+  {
+    id: 'mohicano', index: '07', category: 'Cortes de cabello',
+    name: 'Mohicano', price: 35,
+    description: 'Franja central con volumen o textura marcada y laterales rebajados o degradados en arco.',
+    photo: { file: 'servicio-mohicano.jpg', alt: 'Foto de referencia para Mohicano' },
+  },
+  {
+    id: 'tijera', index: '08', category: 'Cortes de cabello',
+    name: 'Corte a tijera', price: 35,
+    description: 'Trabajo artesanal enfocado en dar forma, caída natural y textura sin depender de rapados extremos.',
+    photo: { file: 'servicio-tijera.jpg', alt: 'Foto de referencia para Corte a tijera' },
+  },
+  {
+    id: 'barba', index: '09', category: 'Servicios complementarios',
+    name: 'Perfilado de barba', price: 25,
+    description: 'Diseño, rebaje y delimitación de contornos de barba y bigote con máquina y navaja.',
+    photo: { file: 'servicio-barba.jpg', alt: 'Foto de referencia para Perfilado de barba' },
+  },
+  {
+    id: 'ceja', index: '10', category: 'Servicios complementarios',
+    name: 'Perfilado de ceja', price: 15,
+    description: 'Limpieza y definición de la forma natural de las cejas con navaja o tijera.',
+    photo: { file: 'servicio-ceja.jpg', alt: 'Foto de referencia para Perfilado de ceja' },
+  },
 ];
 
 export const values: [ValueProp, ValueProp, ValueProp] = [
