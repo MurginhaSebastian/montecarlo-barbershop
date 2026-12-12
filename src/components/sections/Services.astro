@@ -32,9 +32,9 @@ import { services, servicesPresentation } from '../../data/barberData';
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
-    gap: clamp(.9rem, 3.5svh, 2rem);
+    gap: clamp(1.5rem, 4svh, 2.75rem);
     min-height: 100svh;
-    padding-block: calc(var(--header-h) + clamp(.75rem, 4svh, 2.5rem)) clamp(.75rem, 4svh, 2.5rem);
+    padding-block: calc(var(--header-h) + clamp(.75rem, 3svh, 2rem)) clamp(1rem, 5svh, 3.25rem);
   }
 
   .services-title { margin-inline: var(--services-gutter); }
@@ -68,8 +68,18 @@ import { services, servicesPresentation } from '../../data/barberData';
   }
 
   .services-track {
-    gap: clamp(.75rem, 1.8vw, 1.5rem);
+    gap: 2.5rem;
     padding: .25rem var(--services-gutter) .625rem;
+  }
+
+  @media (min-width: 768px) {
+    .services-track { gap: 4rem; }
+  }
+
+  @media (max-height: 700px) {
+    .services-scene {
+      --services-photo-limit: max(5.25rem, calc((100svh - var(--header-h) - 11rem) * .75));
+    }
   }
 
   @media (max-height: 520px) {

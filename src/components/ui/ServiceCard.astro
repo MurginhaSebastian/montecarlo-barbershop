@@ -10,7 +10,7 @@ const { service } = Astro.props;
 const href = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name, service));
 ---
 
-<article data-service-card class="group w-60 shrink-0 snap-start border-0 bg-transparent sm:w-[270px] md:w-[300px]">
+<article data-service-card class="group w-60 max-w-[var(--services-photo-limit,100vw)] shrink-0 snap-start border-0 bg-transparent sm:w-[270px] md:w-[300px]">
   <div class="aspect-[3/4] overflow-hidden">
     <Photo photo={service.photo} widths={[240, 320, 480, 600]}
       sizes="(min-width: 768px) 300px, (min-width: 640px) 270px, 240px"
@@ -38,5 +38,10 @@ const href = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name, s
   .service-booking {
     color: color-mix(in srgb, var(--color-booking) 54%, white);
     text-shadow: 0 1px 6px rgb(0 0 0 / .72);
+  }
+
+  @media (max-height: 520px) {
+    .service-name { margin-top: .5rem; font-size: .9375rem; }
+    .service-booking { font-size: .625rem; }
   }
 </style>
