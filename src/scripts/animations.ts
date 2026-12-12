@@ -158,7 +158,7 @@ function servicesScroll() {
       readyAttribute: 'data-services-ready',
     }, () => { sequence = undefined; });
     sequence?.show(position);
-  }, { rootMargin: '55% 0px' });
+  }, { rootMargin: '1200px 0px' });
   if (canvas) nearby.observe(section);
 
   const revealFocusedCard = (event: FocusEvent) => {
