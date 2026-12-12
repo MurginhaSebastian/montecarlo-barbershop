@@ -330,12 +330,5 @@ export function initAnimations(): gsap.MatchMedia {
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);
   navigationBackdrop();
   document.documentElement.classList.remove('js-anim');
-  document.fonts.ready.then(() => ScrollTrigger.refresh());
-  addEventListener('load', () => {
-    ScrollTrigger.refresh();
-    // refresh() hace scrollTo(0,0) y cancela el salto al ancla del navegador si este aÃºn no ocurriÃ³: lo repetimos
-    // solo si el salto se perdiÃ³ (scrollY ~0): si ya hay scroll, el usuario se moviÃ³ y no hay que devolverlo
-    if (location.hash && scrollY < 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
-  });
   return mm;
 }
