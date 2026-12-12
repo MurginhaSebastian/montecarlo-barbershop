@@ -1,4 +1,4 @@
-import type { Business, Metric, Photo, PhotoCredit, Service, ValueProp } from '../domain/barbershop';
+import type { Business, Metric, Photo, PhotoCredit, Service, ServiceCategory, ValueProp } from '../domain/barbershop';
 
 export const business: Business = {
   name: 'Montecarlo Barbershop',
@@ -62,6 +62,11 @@ export const metrics: Metric[] = [ // REEMPLAZAR: confirmar las cifras
   { prefix: '>', value: 20, label: 'Estilos de corte' },
   { prefix: '>', value: 450, label: 'Clientes al mes' },
 ];
+
+export const serviceCategoryLabels: Record<ServiceCategory, string> = {
+  'Cortes de cabello': 'Corte',
+  'Servicios complementarios': 'Complementario',
+};
 
 // Precios: REEMPLAZAR todos por los reales.
 export const services: Service[] = [

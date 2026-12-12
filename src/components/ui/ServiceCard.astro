@@ -2,7 +2,7 @@
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Photo from './Photo.astro';
 import type { Service } from '../../domain/barbershop';
-import { business } from '../../data/barberData';
+import { business, serviceCategoryLabels } from '../../data/barberData';
 import { formatPrice } from '../../lib/format';
 import { bookingMessage, buildWhatsAppUrl } from '../../lib/whatsapp';
 
@@ -18,7 +18,7 @@ const href = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name, s
       <span class="font-display text-xl">{service.index}</span>
       <span class="size-1.5 rotate-45 border border-accent"></span>
     </span>
-    <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">{service.category}</span>
+    <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">{serviceCategoryLabels[service.category]}</span>
   </div>
   <div class="service-card-body">
     <div class="service-card-photo">
@@ -42,3 +42,62 @@ const href = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name, s
     <span class="rotate-180 font-display text-lg text-accent/70" aria-hidden="true">{service.index}</span>
   </div>
 </article>
+
+<style>
+  .service-card {
+    padding: .9rem 1.125rem .625rem;
+    border: 1px solid rgb(255 255 255 / .15);
+    border-radius: .375rem;
+    background: rgb(11 22 34 / .82);
+    backdrop-filter: blur(12px);
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: .3125rem;
+    border: 1px solid rgb(255 255 255 / .1);
+    border-radius: .1875rem;
+    pointer-events: none;
+  }
+
+  .service-card-heading {
+    border-bottom: 1px solid rgb(255 255 255 / .12);
+    padding-bottom: .5rem;
+  }
+
+  .service-card-body {
+    display: grid;
+    gap: .9rem;
+    margin-block: .75rem .5rem;
+  }
+
+  .service-card-photo {
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / .14);
+    background: #161d26;
+  }
+
+  .service-name {
+    font-size: clamp(1.28rem, 2vw, 1.65rem);
+    font-weight: 600;
+    line-height: 1.08;
+    text-transform: none;
+    text-wrap: balance;
+  }
+
+  .service-card-footer { border-top: 1px solid rgb(255 255 255 / .12); }
+  .service-booking { color: color-mix(in srgb, var(--color-booking) 57%, white); }
+
+  @media (max-height: 710px) {
+    .service-card-photo { max-height: 28svh; }
+  }
+
+  @media (max-height: 520px) {
+    .service-card { padding: .625rem .875rem .375rem; }
+    .service-card-body { grid-template-columns: 4.25rem 1fr; gap: .65rem; align-items: start; }
+    .service-card-photo { aspect-ratio: 3 / 4; }
+    .service-name { font-size: 1.15rem; }
+  }
+</style>
