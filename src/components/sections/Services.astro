@@ -7,7 +7,7 @@ import { services, servicesPresentation } from '../../data/barberData';
 <section id="servicios" class="services-scene relative isolate w-full bg-[#080D14] text-white" aria-labelledby="services-title">
   <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
     <Photo photo={servicesPresentation.poster} widths={[480, 720, 960, 1280]} sizes="100vw" class="absolute inset-0 size-full object-cover" eager />
-    <canvas data-services-frames width="1280" height="720" class="absolute inset-0 size-full object-cover"></canvas>
+    <canvas data-services-frames width="960" height="540" class="absolute inset-0 size-full object-cover"></canvas>
     <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/60"></div>
   </div>
   <div class="services-layout relative">
@@ -66,6 +66,8 @@ import { services, servicesPresentation } from '../../data/barberData';
     overflow: clip;
     scroll-snap-type: none;
   }
+
+  [data-services-pinned] [data-services-track] { will-change: transform; }
 
   .services-track {
     gap: 2.5rem;

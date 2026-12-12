@@ -32,6 +32,7 @@ test('el enlace a Servicios aterriza en la primera carta desde arriba y desde el
     await expect(section).toHaveAttribute('data-services-pinned', '');
     await expect.poll(async () => Math.abs((await section.boundingBox())!.y)).toBeLessThan(1);
     await expect.poll(trackOffset).toBeLessThan(1);
+    await expect(page.locator('html')).not.toHaveClass(/\blenis-scrolling\b/);
   };
   await link.click();
   await checkStart();
@@ -40,7 +41,8 @@ test('el enlace a Servicios aterriza en la primera carta desde arriba y desde el
   await link.click();
   await checkStart();
 
-  await page.evaluate(() => window.scrollBy({ top: innerHeight, behavior: 'instant' }));
+  await page.mouse.move(720, 450);
+  await page.mouse.wheel(0, 900);
   await expect.poll(trackOffset).toBeGreaterThan(100);
   await page.reload();
   await checkStart();

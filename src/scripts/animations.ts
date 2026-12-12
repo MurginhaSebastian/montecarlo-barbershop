@@ -122,7 +122,7 @@ function servicesScroll() {
 
   const desktop = matchMedia('(min-width: 768px)');
   const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
-  const scrub = () => desktop.matches ? 1.2 : 0.9;
+  const scrub = () => desktop.matches ? 0.8 : 0.6;
   const canvas = section.querySelector<HTMLCanvasElement>('[data-services-frames]');
   const firstCard = track.querySelector<HTMLElement>('[data-service-card]');
   let sequence: ReturnType<typeof mountFrameSequence>;
@@ -159,6 +159,7 @@ function servicesScroll() {
       mobile: { folder: 'services-frames-mobile', count: SERVICES_FRAME_COUNT },
       readyAttribute: 'data-services-ready',
       predecode: { keyStep: 6, radius: 8 },
+      canvas: { dpr: 1, maxWidth: 1280 },
     }, () => { sequence = undefined; });
     sequence?.show(position);
   }, { rootMargin: '1200px 0px' });

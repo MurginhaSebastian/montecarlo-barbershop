@@ -1,6 +1,47 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { services, business } from '../src/data/barberData';
 import { buildWhatsAppUrl, bookingMessage } from '../src/lib/whatsapp';
+
+test.use({ deviceScaleFactor: 2 });
+
+function watchFrameSource(page: Page, disableBitmap = false) {
+  return page.addInitScript(withoutBitmap => {
+    if (withoutBitmap) Object.defineProperty(window, 'createImageBitmap', { value: undefined });
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (image: CanvasImageSource, ...coordinates: number[]) {
+      if (this.canvas.hasAttribute('data-services-frames') && !this.canvas.dataset.testFrameSource) {
+        this.canvas.dataset.testFrameSource = image instanceof HTMLImageElement ? 'image' : 'bitmap';
+      }
+      Reflect.apply(drawImage, this, [image, ...coordinates]);
+    };
+  }, disableBitmap);
+}
+
+function pixels(canvas: Locator, frame?: string) {
+  return canvas.evaluate(async (el, asset) => {
+    const source = el as HTMLCanvasElement;
+    const sample = document.createElement('canvas');
+    sample.width = 48;
+    sample.height = 27;
+    let image = source;
+    if (asset) {
+      const bitmap = await createImageBitmap(await (await fetch(asset)).blob());
+      const full = document.createElement('canvas');
+      full.width = source.width;
+      full.height = source.height;
+      const scale = Math.max(full.width / bitmap.width, full.height / bitmap.height);
+      const width = bitmap.width * scale;
+      const height = bitmap.height * scale;
+      full.getContext('2d', { alpha: false })!
+        .drawImage(bitmap, (full.width - width) / 2, (full.height - height) / 2, width, height);
+      bitmap.close();
+      image = full;
+    }
+    sample.getContext('2d')!.drawImage(image, 0, 0, sample.width, sample.height);
+    return sample.toDataURL();
+  }, frame);
+}
+
 test('los ocho servicios muestran foto, nombre y reserva', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('#servicios [data-service-card]');
@@ -25,6 +66,7 @@ for (const { width, height, folder } of [
   { width: 390, height: 844, folder: 'services-frames-mobile' },
 ]) {
   test(`el video y las cartas recorren juntos Servicios a ${width}px`, async ({ page }) => {
+    await watchFrameSource(page);
     const requests: string[] = [];
     page.on('request', request => {
       const path = new URL(request.url()).pathname;
@@ -47,25 +89,23 @@ for (const { width, height, folder } of [
     await seek(0);
     const canvas = section.locator('[data-services-frames]');
     await expect(canvas).toHaveAttribute('data-services-ready', '');
+    await expect(canvas).toHaveAttribute('data-test-frame-source', 'bitmap');
+    const bufferWidth = Math.min(width, 1280);
+    await expect(canvas).toHaveAttribute('width', String(bufferWidth));
+    await expect(canvas).toHaveAttribute('height', String(Math.round(height * bufferWidth / width)));
+    await expect(section.locator('[data-services-track]')).toHaveCSS('will-change', 'transform');
     const photo = section.locator('[data-service-card] img').first();
     const box = (await photo.boundingBox())!;
     expect(box.width).toBeCloseTo(width < 768 ? 240 : 300, 1);
     expect(box.width / box.height).toBeCloseTo(3 / 4);
     expect(requests[0]).toBe(`/${folder}/frame-0001.webp`);
     expect(requests.every(path => path.startsWith(`/${folder}/`))).toBe(true);
-    const pixels = () => canvas.evaluate(el => {
-      const sample = document.createElement('canvas');
-      sample.width = 48;
-      sample.height = 27;
-      sample.getContext('2d')!.drawImage(el as HTMLCanvasElement, 0, 0, sample.width, sample.height);
-      return sample.toDataURL();
-    });
     const trackOffset = () => section.locator('[data-services-track]').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41);
-    const initial = await pixels();
+    const initial = await pixels(canvas);
     await seek(0.9);
     await expect.poll(async () => Math.abs(await trackOffset() + travel * 0.9)).toBeLessThan(5);
     await expect.poll(async () => (await section.boundingBox())!.y).toBeCloseTo(0, 0);
-    await expect.poll(pixels).not.toBe(initial);
+    await expect.poll(() => pixels(canvas)).not.toBe(initial);
 
     await seek(1);
     await expect.poll(async () => Math.abs(await trackOffset() + travel)).toBeLessThan(2);
@@ -77,6 +117,46 @@ for (const { width, height, folder } of [
     }).toBe(true);
   });
 }
+
+test('los fotogramas clave cubren retrasos durante la descarga de Servicios', async ({ page }) => {
+  let resume!: () => void;
+  const paused = new Promise<void>(resolve => { resume = resolve; });
+  await page.route('**/services-frames/frame-*.webp', async route => {
+    const index = Number(new URL(route.request().url()).pathname.match(/frame-(\d+)\.webp$/)?.[1]);
+    if ((index - 1) % 6 !== 0 && index !== 237) await paused;
+    await route.continue();
+  });
+  const section = page.locator('#servicios');
+  const canvas = section.locator('[data-services-frames]');
+  try {
+    await page.goto('/#servicios');
+    await expect(canvas).toHaveAttribute('data-services-ready', '');
+    await expect.poll(async () => Math.abs((await section.boundingBox())!.y)).toBeLessThan(1);
+    const nearest = await pixels(canvas, '/services-frames/frame-0121.webp');
+    await section.evaluate(section => {
+      const start = section.parentElement!.getBoundingClientRect().top + scrollY;
+      const track = section.querySelector('[data-services-track]')!;
+      const viewport = section.querySelector('[data-services-viewport]')!;
+      const travel = track.scrollWidth - viewport.clientWidth;
+      const distance = Math.max(travel * 1.35, innerHeight * 3.5);
+      window.scrollTo({ top: Math.round(start + distance * 121 / 236), behavior: 'instant' });
+    });
+    await expect.poll(async () => (await pixels(canvas)) === nearest).toBe(true);
+  } finally {
+    resume();
+  }
+  const exact = await pixels(canvas, '/services-frames/frame-0122.webp');
+  await expect.poll(async () => (await pixels(canvas)) === exact).toBe(true);
+});
+
+test('Servicios dibuja con imágenes cuando createImageBitmap no está disponible', async ({ page }) => {
+  await watchFrameSource(page, true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#servicios');
+  const canvas = page.locator('[data-services-frames]');
+  await expect(canvas).toHaveAttribute('data-services-ready', '');
+  await expect(canvas).toHaveAttribute('data-test-frame-source', 'image');
+});
 
 test('el foco de una reserva fuera de cuadro trae la carta a la vista', async ({ page }) => {
   await page.goto('/#servicios');

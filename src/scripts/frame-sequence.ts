@@ -4,6 +4,7 @@ interface SequenceOptions {
   mobile: FrameSource;
   readyAttribute: string;
   predecode?: { keyStep: number; radius: number };
+  canvas?: { dpr: number; maxWidth: number };
 }
 
 function createSource({ folder, count }: FrameSource) {
@@ -66,6 +67,12 @@ export function mountFrameSequence(
   let filling = false;
   let current: DecodedFrame | undefined;
   let lastDrawnFrame: DecodedFrame | undefined;
+  let pendingPaint = 0;
+  let width = 0;
+  let height = 0;
+  let backingWidth = canvas.width;
+  let backingHeight = canvas.height;
+  let cover: { sourceWidth: number; sourceHeight: number; rect: [number, number, number, number] } | undefined;
 
   const keyStep = options.predecode?.keyStep ?? KEY_STEP;
   const frameAtProgress = () => 1 + Math.round(progress * (source.count - 1));
@@ -81,25 +88,40 @@ export function mountFrameSequence(
   }
 
   function draw(frame: DecodedFrame | undefined) {
-    if (!frame) return;
-    const ratio = Math.min(window.devicePixelRatio, 2);
-    const width = Math.round(canvas.clientWidth * ratio);
-    const height = Math.round(canvas.clientHeight * ratio);
-    if (!width || !height) return;
-    if (frame === lastDrawnFrame && canvas.width === width && canvas.height === height) return;
+    if (!frame || !width || !height) return;
+    if (frame === lastDrawnFrame && backingWidth === width && backingHeight === height) return;
 
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+    if (backingWidth !== width) canvas.width = backingWidth = width;
+    if (backingHeight !== height) canvas.height = backingHeight = height;
 
-    const scale = Math.max(width / frame.width, height / frame.height);
-    const drawnWidth = frame.width * scale;
-    const drawnHeight = frame.height * scale;
-    context.drawImage(frame.image, (width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight);
+    if (!cover || cover.sourceWidth !== frame.width || cover.sourceHeight !== frame.height) {
+      const scale = Math.max(width / frame.width, height / frame.height);
+      const drawnWidth = frame.width * scale;
+      const drawnHeight = frame.height * scale;
+      cover = {
+        sourceWidth: frame.width,
+        sourceHeight: frame.height,
+        rect: [(width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight],
+      };
+    }
+    context.drawImage(frame.image, ...cover.rect);
     lastDrawnFrame = frame;
     if (!canvas.hasAttribute(options.readyAttribute)) canvas.setAttribute(options.readyAttribute, '');
   }
 
-  const resize = new ResizeObserver(() => draw(current));
+  const resize = new ResizeObserver(([{ contentRect }]) => {
+    const ratio = Math.min(
+      options.canvas?.dpr ?? Math.min(window.devicePixelRatio, 2),
+      (options.canvas?.maxWidth ?? Infinity) / contentRect.width,
+    );
+    const nextWidth = Math.round(contentRect.width * ratio);
+    const nextHeight = Math.round(contentRect.height * ratio);
+    if (nextWidth === width && nextHeight === height) return;
+    width = nextWidth;
+    height = nextHeight;
+    cover = undefined;
+    draw(current);
+  });
 
   function releaseSource(keep?: DecodedFrame) {
     source.controller.abort();
@@ -121,6 +143,7 @@ export function mountFrameSequence(
     releaseSource();
     desktop.removeEventListener('change', changeSource);
     resize.disconnect();
+    cancelAnimationFrame(pendingPaint);
     current = undefined;
     lastDrawnFrame = undefined;
     canvas.removeAttribute(options.readyAttribute);
@@ -163,6 +186,15 @@ export function mountFrameSequence(
     }
   }
 
+  function schedulePaint(radius: number) {
+    if (pendingPaint) return;
+    pendingPaint = requestAnimationFrame(() => {
+      pendingPaint = 0;
+      presentDecoded();
+      trimDecoded(radius);
+    });
+  }
+
   async function cacheFrame(active: Source, index: number) {
     const blob = active.frames.get(index);
     if (!blob || active.decoding.has(index)) return false;
@@ -174,10 +206,7 @@ export function mountFrameSequence(
         return false;
       }
       active.decoded.set(index, { ...decoded, source: active, index });
-      if (options.predecode) {
-        presentDecoded();
-        trimDecoded(options.predecode.radius);
-      }
+      if (options.predecode) schedulePaint(options.predecode.radius);
       return true;
     } catch {
       active.frames.delete(index);
@@ -307,8 +336,7 @@ export function mountFrameSequence(
       progress = position;
       if (frameAtProgress() === previous) return;
       if (options.predecode) {
-        presentDecoded();
-        trimDecoded(options.predecode.radius);
+        schedulePaint(options.predecode.radius);
         void predecodeNearby(options.predecode.radius);
       } else {
         void paintOnDemand();
