@@ -51,9 +51,23 @@ Si una foto tiene otro nombre u otra extensión, la web avisa con el error `Falt
 | `intro-2.jpg` | Collage: abajo | 1:1 | 900×900 |
 | `intro-3.jpg` | Collage: derecha | 4:3 | 900×675 |
 | `intro-lateral.jpg` | Foto de apoyo | 6:5 | 1200×1000 |
+| `servicios-fondo.jpg` | Primer cuadro de la película de Servicios | 16:9 | 1280×720 |
+| `servicio-fade.jpg` | Degradado (Fade) | 3:4 | 900×1200 |
+| `servicio-taper-fade.jpg` | Taper fade | 3:4 | 900×1200 |
+| `servicio-buzz-cut.jpg` | Buzz cut | 3:4 | 900×1200 |
+| `servicio-crew-cut.jpg` | Corte militar (Crew cut) | 3:4 | 900×1200 |
+| `servicio-french-crop.jpg` | French crop | 3:4 | 900×1200 |
+| `servicio-mullet.jpg` | Mullet | 3:4 | 900×1200 |
+| `servicio-mohicano.jpg` | Mohicano | 3:4 | 900×1200 |
+| `servicio-tijera.jpg` | Corte a tijera | 3:4 | 900×1200 |
+| `servicio-barba.jpg` | Perfilado de barba | 3:4 | 900×1200 |
+| `servicio-ceja.jpg` | Perfilado de ceja | 3:4 | 900×1200 |
 | `valor-1.jpg` | Banner de valores | 5:3 | 1500×900 |
 | `valor-2.jpg` | Banner de valores | 5:3 | 1500×900 |
 | `valor-3.jpg` | Banner de valores | 5:3 | 1500×900 |
 | `maestro.png` | Retrato del maestro | 4:5 | 1200×1500 |
 | `galeria-1.jpg` a `galeria-6.jpg` | Galería | 1:1 | 1000×1000 |
 | `og.jpg` | Imagen al compartir el enlace | 1200:630 | 1200×630 |
+
+Las cartas de Servicios incluyen marcadores grises. Reemplázalos por las fotos de la barbería
+y actualiza el texto alternativo del servicio correspondiente en `barberData.ts`.
