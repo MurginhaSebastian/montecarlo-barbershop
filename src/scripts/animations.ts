@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { mountHeroSequence } from './hero-sequence';
+import { mountFrameSequence } from './frame-sequence';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -119,11 +120,18 @@ function servicesScroll() {
   const desktop = matchMedia('(min-width: 768px)');
   const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
   const scrub = () => desktop.matches ? 1.2 : 0.9;
+  const canvas = section.querySelector<HTMLCanvasElement>('[data-services-frames]');
+  let sequence: ReturnType<typeof mountFrameSequence>;
+  let position = 0;
   section.setAttribute('data-services-pinned', '');
 
   gsap.fromTo(track, { x: 0 }, {
     x: () => -distance(),
     ease: 'none',
+    onUpdate(this: gsap.core.Tween) {
+      position = this.progress();
+      sequence?.show(position);
+    },
     scrollTrigger: {
       trigger: section,
       start: 'top top',
@@ -136,7 +144,23 @@ function servicesScroll() {
     },
   });
 
-  return () => section.removeAttribute('data-services-pinned');
+  const nearby = new IntersectionObserver(entries => {
+    if (!canvas || !entries.some(entry => entry.isIntersecting)) return;
+    nearby.disconnect();
+    sequence = mountFrameSequence(canvas, desktop, {
+      desktop: { folder: 'services-frames', count: 110 },
+      mobile: { folder: 'services-frames-mobile', count: 110 },
+      readyAttribute: 'data-services-ready',
+    }, () => { sequence = undefined; });
+    sequence?.show(position);
+  }, { rootMargin: '55% 0px' });
+  if (canvas) nearby.observe(section);
+
+  return () => {
+    nearby.disconnect();
+    sequence?.dispose();
+    section.removeAttribute('data-services-pinned');
+  };
 }
 
 function counters() {
