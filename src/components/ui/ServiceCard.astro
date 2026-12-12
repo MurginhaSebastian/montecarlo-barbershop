@@ -1,0 +1,44 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Photo from './Photo.astro';
+import type { Service } from '../../domain/barbershop';
+import { business } from '../../data/barberData';
+import { formatPrice } from '../../lib/format';
+import { bookingMessage, buildWhatsAppUrl } from '../../lib/whatsapp';
+
+interface Props { service: Service }
+const { service } = Astro.props;
+const href = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name, service));
+---
+
+<article data-service-card data-service-index={service.index} data-service-category={service.category}
+  class="service-card relative flex w-[min(290px,calc(100vw-2rem))] shrink-0 snap-start flex-col sm:w-80 md:w-[340px]">
+  <div class="service-card-heading flex items-center justify-between gap-3">
+    <span class="flex items-center gap-2" aria-hidden="true">
+      <span class="font-display text-xl">{service.index}</span>
+      <span class="size-1.5 rotate-45 border border-accent"></span>
+    </span>
+    <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">{service.category}</span>
+  </div>
+  <div class="service-card-body">
+    <div class="service-card-photo">
+      <Photo photo={service.photo} widths={[320, 480, 680]}
+        sizes="(min-width: 768px) 340px, (min-width: 640px) 320px, 290px"
+        class="block size-full object-cover grayscale" />
+    </div>
+    <div>
+      <h3 class="service-name">{service.name}</h3>
+      <p class="mt-2 text-[13px] leading-relaxed text-white/75">{service.description}</p>
+    </div>
+  </div>
+  <div class="service-card-footer mt-auto flex items-center gap-3">
+    <a href={href} data-service-booking={service.id} aria-label={`Reservar ${service.name} por WhatsApp`}
+      target="_blank" rel="noopener noreferrer"
+      class="service-booking group inline-flex min-h-11 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em]">
+      Reservar
+      <ArrowUpRight size={15} aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+    </a>
+    <span class="ml-auto text-xs tabular-nums text-white/80">{formatPrice(service.price)}</span>
+    <span class="rotate-180 font-display text-lg text-accent/70" aria-hidden="true">{service.index}</span>
+  </div>
+</article>
