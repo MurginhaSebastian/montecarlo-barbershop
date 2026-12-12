@@ -110,6 +110,35 @@ function heroSequence(entrance: gsap.core.Tween) {
   };
 }
 
+function servicesScroll() {
+  const section = document.getElementById('servicios');
+  const viewport = section?.querySelector<HTMLElement>('[data-services-viewport]');
+  const track = viewport?.querySelector<HTMLElement>('[data-services-track]');
+  if (!section || !viewport || !track) return;
+
+  const desktop = matchMedia('(min-width: 768px)');
+  const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+  const scrub = () => desktop.matches ? 1.2 : 0.9;
+  section.setAttribute('data-services-pinned', '');
+
+  gsap.fromTo(track, { x: 0 }, {
+    x: () => -distance(),
+    ease: 'none',
+    scrollTrigger: {
+      trigger: section,
+      start: 'top top',
+      end: () => `+=${Math.max(distance() * 1.35, window.innerHeight * 3.5)}`,
+      pin: true,
+      scrub: scrub(),
+      refreshPriority: 0.5,
+      invalidateOnRefresh: true,
+      onRefresh: self => self.getTween()?.duration(scrub()),
+    },
+  });
+
+  return () => section.removeAttribute('data-services-pinned');
+}
+
 function counters() {
   all('[data-counter]').forEach((el) => {
     gsap.from(el, {
@@ -247,6 +276,7 @@ export function initAnimations(): gsap.MatchMedia {
     return reveals();
   });
   mm.add('(prefers-reduced-motion: no-preference)', () => heroSequence(heroEntrance()));
+  mm.add('(prefers-reduced-motion: no-preference) and (min-height: 360px)', servicesScroll);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', introParallax);
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);

@@ -86,6 +86,16 @@ const total = String(services.length).padStart(2, '0');
 
   [data-services-viewport]:focus-visible { outline-offset: -2px; }
 
+  [data-services-pinned] {
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  [data-services-pinned] [data-services-viewport] {
+    overflow: clip;
+    scroll-snap-type: none;
+  }
+
   .services-track {
     gap: clamp(.75rem, 1.8vw, 1.5rem);
     padding: .25rem var(--services-gutter) .625rem;
