@@ -158,6 +158,7 @@ function servicesScroll() {
       desktop: { folder: 'services-frames', count: SERVICES_FRAME_COUNT },
       mobile: { folder: 'services-frames-mobile', count: SERVICES_FRAME_COUNT },
       readyAttribute: 'data-services-ready',
+      predecode: { keyStep: 6, radius: 8 },
     }, () => { sequence = undefined; });
     sequence?.show(position);
   }, { rootMargin: '1200px 0px' });

@@ -3,6 +3,7 @@ interface SequenceOptions {
   desktop: FrameSource;
   mobile: FrameSource;
   readyAttribute: string;
+  predecode?: { keyStep: number; radius: number };
 }
 
 function createSource({ folder, count }: FrameSource) {
@@ -12,15 +13,40 @@ function createSource({ folder, count }: FrameSource) {
     controller: new AbortController(),
     frames: new Map<number, Blob>(),
     decoded: new Map<number, DecodedFrame>(),
+    decoding: new Set<number>(),
   };
 }
 
 type Source = ReturnType<typeof createSource>;
-interface DecodedFrame { source: Source; index: number; image: HTMLImageElement }
+interface DrawableFrame {
+  image: HTMLImageElement | ImageBitmap;
+  width: number;
+  height: number;
+  close?: () => void;
+}
+interface DecodedFrame extends DrawableFrame { source: Source; index: number }
 
 const KEY_STEP = 4;
 const PRELOAD_WORKERS = 6;
 const DECODED_LIMIT = 3;
+
+async function decodeFrame(blob: Blob, preferBitmap: boolean): Promise<DrawableFrame> {
+  if (preferBitmap && typeof createImageBitmap === 'function') {
+    const bitmap = await createImageBitmap(blob).catch(() => undefined);
+    if (bitmap) return { image: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
+  }
+
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    if (!image.complete || !image.naturalWidth || !image.naturalHeight) throw new Error('Cuadro sin imagen válida.');
+    return { image, width: image.naturalWidth, height: image.naturalHeight };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 export function mountFrameSequence(
   canvas: HTMLCanvasElement,
@@ -36,23 +62,26 @@ export function mountFrameSequence(
   const selectSource = () => createSource(desktop.matches ? options.desktop : options.mobile);
   let source = selectSource();
   let progress = 0;
-  let decoding = false;
+  let decodingOnDemand = false;
+  let filling = false;
   let current: DecodedFrame | undefined;
   let lastDrawnFrame: DecodedFrame | undefined;
 
+  const keyStep = options.predecode?.keyStep ?? KEY_STEP;
   const frameAtProgress = () => 1 + Math.round(progress * (source.count - 1));
+  const isKeyFrame = (active: Source, index: number) => (index - 1) % keyStep === 0 || index === active.count;
 
-  function nearestFrame(target: number) {
-    if (source.frames.has(target)) return target;
+  function nearestFrame(frames: ReadonlyMap<number, unknown>, target: number) {
+    if (frames.has(target)) return target;
     let nearest = current?.source === source ? current.index : undefined;
-    for (const index of source.frames.keys()) {
+    for (const index of frames.keys()) {
       if (nearest === undefined || Math.abs(target - index) < Math.abs(target - nearest)) nearest = index;
     }
     return nearest;
   }
 
   function draw(frame: DecodedFrame | undefined) {
-    if (!frame || !frame.image.complete || frame.image.naturalWidth === 0 || frame.image.naturalHeight === 0) return;
+    if (!frame) return;
     const ratio = Math.min(window.devicePixelRatio, 2);
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
@@ -62,9 +91,9 @@ export function mountFrameSequence(
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
 
-    const scale = Math.max(width / frame.image.naturalWidth, height / frame.image.naturalHeight);
-    const drawnWidth = frame.image.naturalWidth * scale;
-    const drawnHeight = frame.image.naturalHeight * scale;
+    const scale = Math.max(width / frame.width, height / frame.height);
+    const drawnWidth = frame.width * scale;
+    const drawnHeight = frame.height * scale;
     context.drawImage(frame.image, (width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight);
     lastDrawnFrame = frame;
     if (!canvas.hasAttribute(options.readyAttribute)) canvas.setAttribute(options.readyAttribute, '');
@@ -72,19 +101,23 @@ export function mountFrameSequence(
 
   const resize = new ResizeObserver(() => draw(current));
 
-  function releaseSource() {
+  function releaseSource(keep?: DecodedFrame) {
     source.controller.abort();
     source.frames.clear();
+    for (const frame of source.decoded.values()) {
+      if (frame !== keep) frame.close?.();
+    }
     source.decoded.clear();
   }
 
   function changeSource() {
-    releaseSource();
+    releaseSource(current);
     source = selectSource();
     void preload(source);
   }
 
   function dispose() {
+    if (current && current.source !== source) current.close?.();
     releaseSource();
     desktop.removeEventListener('change', changeSource);
     resize.disconnect();
@@ -107,48 +140,107 @@ export function mountFrameSequence(
     return delta / (active.count - 1) <= Math.abs(progress - previousProgress);
   }
 
-  async function paint() {
+  function present(frame: DecodedFrame) {
+    if (current && current.source !== frame.source) current.close?.();
+    current = frame;
+    draw(frame);
+  }
+
+  function presentDecoded() {
+    const index = nearestFrame(source.decoded, frameAtProgress());
+    if (index === undefined || !improvesOnCurrent(source, index)) return;
+    const frame = source.decoded.get(index);
+    if (frame && frame !== current) present(frame);
+  }
+
+  function trimDecoded(radius: number) {
+    // Los fotogramas intermedios lejanos quedan comprimidos para limitar la memoria de la secuencia.
+    const target = frameAtProgress();
+    for (const [index, frame] of source.decoded) {
+      if (frame === current || isKeyFrame(source, index) || Math.abs(target - index) <= radius) continue;
+      frame.close?.();
+      source.decoded.delete(index);
+    }
+  }
+
+  async function cacheFrame(active: Source, index: number) {
+    const blob = active.frames.get(index);
+    if (!blob || active.decoding.has(index)) return false;
+    active.decoding.add(index);
+    try {
+      const decoded = await decodeFrame(blob, !!options.predecode);
+      if (active.controller.signal.aborted) {
+        decoded.close?.();
+        return false;
+      }
+      active.decoded.set(index, { ...decoded, source: active, index });
+      if (options.predecode) {
+        presentDecoded();
+        trimDecoded(options.predecode.radius);
+      }
+      return true;
+    } catch {
+      active.frames.delete(index);
+      return false;
+    } finally {
+      active.decoding.delete(index);
+    }
+  }
+
+  async function predecodeNearby(radius: number) {
+    if (filling || source.controller.signal.aborted) return;
+    filling = true;
+    try {
+      while (!source.controller.signal.aborted) {
+        const active = source;
+        const target = frameAtProgress();
+        const needsDecode = (index: number) =>
+          active.frames.has(index) && !active.decoded.has(index) && !active.decoding.has(index);
+        let next: number | undefined;
+        for (let offset = 0; offset <= radius && next === undefined; offset++) {
+          const ahead = target + offset;
+          const behind = target - offset;
+          if (needsDecode(ahead)) next = ahead;
+          else if (offset > 0 && needsDecode(behind)) next = behind;
+        }
+        if (next === undefined) break;
+        await cacheFrame(active, next);
+      }
+    } finally {
+      filling = false;
+    }
+  }
+
+  async function paintOnDemand() {
     const active = source;
     const { signal } = active.controller;
-    if (decoding || signal.aborted) return;
+    if (decodingOnDemand || signal.aborted) return;
 
-    const index = nearestFrame(frameAtProgress());
+    const index = nearestFrame(active.frames, frameAtProgress());
     if (index === undefined || (current?.source === active && current.index === index) || !improvesOnCurrent(active, index)) return;
     const cached = active.decoded.get(index);
     if (cached) {
-      current = cached;
-      draw(cached);
+      present(cached);
       return;
     }
 
-    const blob = active.frames.get(index);
-    if (!blob) return;
-    decoding = true;
-    const url = URL.createObjectURL(blob);
+    decodingOnDemand = true;
     try {
-      const image = new Image();
-      image.src = url;
-      await image.decode();
+      await cacheFrame(active, index);
       if (signal.aborted) return;
-      if (!image.complete || !image.naturalWidth || !image.naturalHeight) throw new Error('Cuadro sin imagen válida.');
-
-      const frame = { source: active, index, image };
-      active.decoded.set(index, frame);
+      const frame = active.decoded.get(index);
+      if (!frame) {
+        if (index === 1 && !current) unavailable();
+        return;
+      }
       if (active.decoded.size > DECODED_LIMIT) {
         const oldest = [...active.decoded.keys()].find(key => key !== 1 && key !== index);
         if (oldest !== undefined) active.decoded.delete(oldest);
       }
-      if (improvesOnCurrent(active, index)) {
-        current = frame;
-        draw(frame);
-      }
-    } catch {
-      active.frames.delete(index);
-      if (index === 1 && !current && !signal.aborted) unavailable();
+      if (improvesOnCurrent(active, index)) present(frame);
     } finally {
-      URL.revokeObjectURL(url);
-      decoding = false;
-      void paint();
+      decodingOnDemand = false;
+      void paintOnDemand();
     }
   }
 
@@ -161,7 +253,12 @@ export function mountFrameSequence(
       const blob = await response.blob();
       if (signal.aborted || !blob.size) return false;
       active.frames.set(index, blob);
-      void paint();
+      if (options.predecode) {
+        if (priority !== 'low') return cacheFrame(active, index);
+        void predecodeNearby(options.predecode.radius);
+      } else {
+        void paintOnDemand();
+      }
       return true;
     } catch {
       return false;
@@ -189,11 +286,15 @@ export function mountFrameSequence(
     const keys = new Set<number>([frameAtProgress()]);
     const inbetweens = [];
     for (let index = 2; index <= active.count; index++) {
-      if ((index - 1) % KEY_STEP === 0 || index === active.count) keys.add(index);
+      if (isKeyFrame(active, index)) keys.add(index);
       else if (!keys.has(index)) inbetweens.push(index);
     }
     keys.delete(1);
     await loadBatch(active, [...keys], 'auto');
+    if (options.predecode) {
+      const target = frameAtProgress();
+      inbetweens.sort((a, b) => Math.abs(target - a) - Math.abs(target - b));
+    }
     await loadBatch(active, inbetweens, 'low');
   }
 
@@ -204,7 +305,14 @@ export function mountFrameSequence(
     show(position: number) {
       const previous = frameAtProgress();
       progress = position;
-      if (frameAtProgress() !== previous) void paint();
+      if (frameAtProgress() === previous) return;
+      if (options.predecode) {
+        presentDecoded();
+        trimDecoded(options.predecode.radius);
+        void predecodeNearby(options.predecode.radius);
+      } else {
+        void paintOnDemand();
+      }
     },
     dispose,
   };
