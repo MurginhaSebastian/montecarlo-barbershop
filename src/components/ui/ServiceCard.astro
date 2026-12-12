@@ -2,8 +2,7 @@
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Photo from './Photo.astro';
 import type { Service } from '../../domain/barbershop';
-import { business, serviceCategoryLabels } from '../../data/barberData';
-import { formatPrice } from '../../lib/format';
+import { business } from '../../data/barberData';
 import { bookingMessage, buildWhatsAppUrl } from '../../lib/whatsapp';
 
 interface Props { service: Service }
@@ -11,93 +10,33 @@ const { service } = Astro.props;
 const href = buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name, service));
 ---
 
-<article data-service-card data-service-index={service.index} data-service-category={service.category}
-  class="service-card relative flex w-[min(290px,calc(100vw-2rem))] shrink-0 snap-start flex-col sm:w-80 md:w-[340px]">
-  <div class="service-card-heading flex items-center justify-between gap-3">
-    <span class="flex items-center gap-2" aria-hidden="true">
-      <span class="font-display text-xl">{service.index}</span>
-      <span class="size-1.5 rotate-45 border border-accent"></span>
-    </span>
-    <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">{serviceCategoryLabels[service.category]}</span>
+<article data-service-card class="group w-60 shrink-0 snap-start border-0 bg-transparent sm:w-[270px] md:w-[300px]">
+  <div class="aspect-[3/4] overflow-hidden">
+    <Photo photo={service.photo} widths={[240, 320, 480, 600]}
+      sizes="(min-width: 768px) 300px, (min-width: 640px) 270px, 240px"
+      class="block size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035]" />
   </div>
-  <div class="service-card-body">
-    <div class="service-card-photo">
-      <Photo photo={service.photo} widths={[320, 480, 680]}
-        sizes="(min-width: 768px) 340px, (min-width: 640px) 320px, 290px"
-        class="block size-full object-cover grayscale" />
-    </div>
-    <div>
-      <h3 class="service-name">{service.name}</h3>
-      <p class="mt-2 text-[13px] leading-relaxed text-white/75">{service.description}</p>
-    </div>
-  </div>
-  <div class="service-card-footer mt-auto flex items-center gap-3">
-    <a href={href} data-service-booking={service.id} aria-label={`Reservar ${service.name} por WhatsApp`}
-      target="_blank" rel="noopener noreferrer"
-      class="service-booking group inline-flex min-h-11 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em]">
-      Reservar
-      <ArrowUpRight size={15} aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-    </a>
-    <span class="ml-auto text-xs tabular-nums text-white/80">{formatPrice(service.price)}</span>
-    <span class="rotate-180 font-display text-lg text-accent/70" aria-hidden="true">{service.index}</span>
-  </div>
+  <h3 class="service-name mt-3">{service.name}</h3>
+  <a href={href} data-service-booking={service.id} aria-label={`Reservar ${service.name} por WhatsApp`}
+    target="_blank" rel="noopener noreferrer"
+    class="service-booking group/booking inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.2em]">
+    Reservar
+    <ArrowUpRight size={15} aria-hidden="true"
+      class="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/booking:translate-x-0.5 motion-safe:group-hover/booking:-translate-y-0.5" />
+  </a>
 </article>
 
 <style>
-  .service-card {
-    padding: .9rem 1.125rem .625rem;
-    border: 1px solid rgb(255 255 255 / .15);
-    border-radius: .375rem;
-    background: rgb(11 22 34 / .82);
-    backdrop-filter: blur(12px);
-  }
-
-  .service-card::before {
-    content: '';
-    position: absolute;
-    inset: .3125rem;
-    border: 1px solid rgb(255 255 255 / .1);
-    border-radius: .1875rem;
-    pointer-events: none;
-  }
-
-  .service-card-heading {
-    border-bottom: 1px solid rgb(255 255 255 / .12);
-    padding-bottom: .5rem;
-  }
-
-  .service-card-body {
-    display: grid;
-    gap: .9rem;
-    margin-block: .75rem .5rem;
-  }
-
-  .service-card-photo {
-    aspect-ratio: 5 / 4;
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / .14);
-    background: #161d26;
-  }
-
   .service-name {
-    font-size: clamp(1.28rem, 2vw, 1.65rem);
+    font-size: clamp(1.125rem, 1.65vw, 1.45rem);
     font-weight: 600;
-    line-height: 1.08;
+    line-height: 1.15;
     text-transform: none;
-    text-wrap: balance;
+    text-shadow: 0 1px 8px rgb(0 0 0 / .65);
   }
 
-  .service-card-footer { border-top: 1px solid rgb(255 255 255 / .12); }
-  .service-booking { color: color-mix(in srgb, var(--color-booking) 57%, white); }
-
-  @media (max-height: 710px) {
-    .service-card-photo { max-height: 28svh; }
-  }
-
-  @media (max-height: 520px) {
-    .service-card { padding: .625rem .875rem .375rem; }
-    .service-card-body { grid-template-columns: 4.25rem 1fr; gap: .65rem; align-items: start; }
-    .service-card-photo { aspect-ratio: 3 / 4; }
-    .service-name { font-size: 1.15rem; }
+  .service-booking {
+    color: color-mix(in srgb, var(--color-booking) 54%, white);
+    text-shadow: 0 1px 6px rgb(0 0 0 / .72);
   }
 </style>
