@@ -1,37 +1,84 @@
 ---
-import RivieraTool from "../ui/RivieraTool.astro";
-import RivieraEngraving from "../ui/RivieraEngraving.astro";
-import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import SectionHeading from '../ui/SectionHeading.astro';
-import { services, business } from '../../data/barberData';
-import { buildWhatsAppUrl, bookingMessage } from '../../lib/whatsapp';
-import { formatPrice } from '../../lib/format';
+import ServiceCard from '../ui/ServiceCard.astro';
+import { services } from '../../data/barberData';
+
+const [first] = services;
+const total = String(services.length).padStart(2, '0');
 ---
 
-<section id="servicios" class="relative isolate overflow-hidden bg-paper py-24 text-ink lg:py-32">
-  <RivieraTool kind="shears" placement="services" />
-  <RivieraEngraving scene="instruments" />
-  <div class="relative wrap">
-    <SectionHeading eyebrow="Carta de servicios" title="Servicios y precios." tone="dark" />
-    <div data-reveal-group class="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {services.map((s) => (
-        <article data-reveal class="flex flex-col items-start border border-accent/60 bg-mist p-6">
-          <h3 class="mt-6 text-lg">{s.name}</h3>
-          <p class="mt-3 text-sm leading-relaxed text-muted">{s.description}</p>
-          <p class="mt-auto pt-5 font-sans text-lg font-bold tracking-[-0.01em]">{formatPrice(s.price)}</p>
-          <a
-            href={buildWhatsAppUrl(business.whatsapp, bookingMessage(business.name, s))}
-            data-service-booking={s.id}
-            aria-label={`Reservar ${s.name} por WhatsApp`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="bg-booking px-4 text-paper group mt-3 inline-flex min-h-11 items-center gap-2 bg-gradient-to-r from-accent to-accent bg-[length:0%_1px] bg-[position:0_85%] bg-no-repeat text-xs font-bold uppercase tracking-[0.15em] transition-[background-size] duration-300 hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px]"
-          >
-            Reservar
-            <ArrowUpRight size={16} aria-hidden="true" class="transition-transform duration-300 group-hover:rotate-45" />
-          </a>
-        </article>
-      ))}
+<section id="servicios" class="services-scene relative isolate w-full bg-[#080D14] text-white" aria-labelledby="services-title">
+  <div class="services-layout relative">
+    <div class="services-heading">
+      <div>
+        <p class="text-[10px] font-semibold uppercase tracking-[0.23em] text-white/75 sm:text-xs">Carta de servicios</p>
+        <h2 id="services-title" class="services-title">Servicios.</h2>
+      </div>
+      <div class="services-status">
+        <p class="font-display text-xl tabular-nums sm:text-3xl"><span data-services-position>{first.index}</span><span class="text-white/55"> / {total}</span></p>
+        <p data-services-category class="mt-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-white/75 sm:text-[11px] sm:tracking-[0.16em]">{first.category}</p>
+      </div>
+    </div>
+
+    <div data-services-viewport data-lenis-prevent-horizontal role="region" aria-labelledby="services-title" tabindex="0">
+      <div data-services-track class="services-track relative flex w-max items-stretch">
+        {services.map(service => <ServiceCard service={service} />)}
+      </div>
     </div>
   </div>
 </section>
+
+<style>
+  .services-scene {
+    --services-gutter: clamp(1rem, 5vw, 5rem);
+    overflow: clip;
+    overflow-anchor: none;
+  }
+
+  .services-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: clamp(.9rem, 3.5svh, 2rem);
+    min-height: 100svh;
+    padding-block: calc(var(--header-h) + clamp(.75rem, 4svh, 2.5rem)) clamp(.75rem, 4svh, 2.5rem);
+  }
+
+  .services-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-inline: var(--services-gutter);
+    padding-bottom: clamp(.625rem, 2svh, 1.25rem);
+    border-bottom: 1px solid rgb(255 255 255 / .2);
+  }
+
+  .services-title {
+    margin-top: .35rem;
+    font-size: clamp(2rem, 7.4vw, 6.5rem);
+    line-height: .92;
+    letter-spacing: -.04em;
+  }
+
+  .services-status { max-width: 48%; text-align: right; }
+
+  [data-services-viewport] {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--services-gutter);
+    scrollbar-color: rgb(255 255 255 / .32) transparent;
+    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+  }
+
+  [data-services-viewport]:focus-visible { outline-offset: -2px; }
+
+  .services-track {
+    gap: clamp(.75rem, 1.8vw, 1.5rem);
+    padding: .25rem var(--services-gutter) .625rem;
+  }
+
+  @media (max-height: 520px) {
+    .services-title { font-size: clamp(1.75rem, 8svh, 3.25rem); }
+  }
+</style>
