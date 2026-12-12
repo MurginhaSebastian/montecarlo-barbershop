@@ -111,34 +111,6 @@ function heroSequence(entrance: gsap.core.Tween) {
   };
 }
 
-function servicesPosition(section: HTMLElement) {
-  const cards = all('[data-service-card]', section);
-  const position = section.querySelector('[data-services-position]');
-  const category = section.querySelector('[data-services-category]');
-  let active = -1;
-
-  return (progress: number) => {
-    const index = Math.round(gsap.utils.clamp(0, 1, progress) * (cards.length - 1));
-    const card = cards[index];
-    if (index === active || !card || !position || !category) return;
-    active = index;
-    position.textContent = card.dataset.serviceIndex ?? '';
-    category.textContent = card.dataset.serviceCategory ?? '';
-  };
-}
-
-function servicesNativePosition() {
-  const section = document.getElementById('servicios');
-  const viewport = section?.querySelector<HTMLElement>('[data-services-viewport]');
-  if (!section || !viewport) return;
-
-  const updatePosition = servicesPosition(section);
-  viewport.addEventListener('scroll', () => {
-    if (section.hasAttribute('data-services-pinned')) return;
-    updatePosition(viewport.scrollLeft / Math.max(1, viewport.scrollWidth - viewport.clientWidth));
-  }, { passive: true });
-}
-
 function servicesScroll() {
   const section = document.getElementById('servicios');
   const viewport = section?.querySelector<HTMLElement>('[data-services-viewport]');
@@ -150,7 +122,6 @@ function servicesScroll() {
   const scrub = () => desktop.matches ? 1.2 : 0.9;
   const canvas = section.querySelector<HTMLCanvasElement>('[data-services-frames]');
   const firstCard = track.querySelector<HTMLElement>('[data-service-card]');
-  const updatePosition = servicesPosition(section);
   let sequence: ReturnType<typeof mountFrameSequence>;
   let position = 0;
   viewport.scrollLeft = 0;
@@ -163,7 +134,6 @@ function servicesScroll() {
     onUpdate(this: gsap.core.Tween) {
       position = this.progress();
       sequence?.show(position);
-      updatePosition(position);
     },
     scrollTrigger: {
       trigger: section,
@@ -214,7 +184,6 @@ function servicesScroll() {
     viewport.removeEventListener('focusin', revealFocusedCard);
     viewport.tabIndex = 0;
     section.removeAttribute('data-services-pinned');
-    updatePosition(0);
   };
 }
 
@@ -360,7 +329,6 @@ export function initAnimations(): gsap.MatchMedia {
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', magnetic);
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', rivieraMotion);
   navigationBackdrop();
-  servicesNativePosition();
   document.documentElement.classList.remove('js-anim');
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => {

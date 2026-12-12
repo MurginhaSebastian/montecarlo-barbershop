@@ -64,7 +64,6 @@ export const metrics: Metric[] = [ // REEMPLAZAR: confirmar las cifras
 ];
 
 export const servicesPresentation = {
-  eyebrow: 'Carta de servicios',
   title: 'Servicios.',
   poster: { file: 'servicios-fondo.jpg', alt: '' },
 };

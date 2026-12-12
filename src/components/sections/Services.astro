@@ -2,9 +2,6 @@
 import ServiceCard from '../ui/ServiceCard.astro';
 import Photo from '../ui/Photo.astro';
 import { services, servicesPresentation } from '../../data/barberData';
-
-const [first] = services;
-const total = String(services.length).padStart(2, '0');
 ---
 
 <section id="servicios" class="services-scene relative isolate w-full bg-[#080D14] text-white" aria-labelledby="services-title">
@@ -14,16 +11,7 @@ const total = String(services.length).padStart(2, '0');
     <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-black/80"></div>
   </div>
   <div class="services-layout relative">
-    <div class="services-heading">
-      <div>
-        <p class="text-[10px] font-semibold uppercase tracking-[0.23em] text-white/75 sm:text-xs">{servicesPresentation.eyebrow}</p>
-        <h2 id="services-title" class="services-title">{servicesPresentation.title}</h2>
-      </div>
-      <div class="services-status">
-        <p class="font-display text-xl tabular-nums sm:text-3xl"><span data-services-position>{first.index}</span><span class="text-white/55"> / {total}</span></p>
-        <p data-services-category class="mt-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-white/75 sm:text-[11px] sm:tracking-[0.16em]">{first.category}</p>
-      </div>
-    </div>
+    <h2 id="services-title" class="services-title text-2xl sm:text-3xl md:text-4xl">{servicesPresentation.title}</h2>
 
     <div data-services-viewport data-lenis-prevent-horizontal role="region" aria-labelledby="services-title" tabindex="0">
       <div data-services-track class="services-track relative flex w-max items-stretch">
@@ -49,24 +37,7 @@ const total = String(services.length).padStart(2, '0');
     padding-block: calc(var(--header-h) + clamp(.75rem, 4svh, 2.5rem)) clamp(.75rem, 4svh, 2.5rem);
   }
 
-  .services-heading {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: .75rem;
-    margin-inline: var(--services-gutter);
-    padding-bottom: clamp(.625rem, 2svh, 1.25rem);
-    border-bottom: 1px solid rgb(255 255 255 / .2);
-  }
-
-  .services-title {
-    margin-top: .35rem;
-    font-size: clamp(2rem, 7.4vw, 6.5rem);
-    line-height: .92;
-    letter-spacing: -.04em;
-  }
-
-  .services-status { max-width: 48%; text-align: right; }
+  .services-title { margin-inline: var(--services-gutter); }
 
   [data-services-frames] { display: none; opacity: 0; transition: opacity .24s ease-out; }
   [data-services-frames][data-services-ready] { opacity: 1; }
@@ -103,6 +74,5 @@ const total = String(services.length).padStart(2, '0');
 
   @media (max-height: 520px) {
     .services-layout { gap: .75rem; padding-block: calc(var(--header-h) + .5rem) .5rem; }
-    .services-title { font-size: clamp(1.75rem, 8svh, 3.25rem); }
   }
 </style>
