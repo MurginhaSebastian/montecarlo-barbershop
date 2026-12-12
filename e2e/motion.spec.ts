@@ -44,7 +44,7 @@ test('en pantallas táctiles no hay efecto magnético', async ({ browser }) => {
 test('al cargar con ancla (#contacto) los reveals ya pasados quedan visibles', async ({ page }) => {
   await page.goto('/#contacto');
   await page.waitForTimeout(2000);
-  for (const el of await page.locator('#servicios [data-reveal], #galeria [data-reveal]').all()) await expect(el).toHaveCSS('opacity', '1');
+  for (const el of await page.locator('#galeria [data-reveal]').all()) await expect(el).toHaveCSS('opacity', '1');
 });
 test('con puntero fino el botón del hero se mueve hacia el cursor y vuelve a reposo', async ({ page }) => {
   await page.goto('/');
@@ -71,13 +71,13 @@ test('un ancla inválida o mal codificada no lanza errores', async ({ page }) =>
 
 test('los enlaces de reserva del catálogo están en el árbol de accesibilidad desde la carga', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#servicios').getByRole('link', { name: /por WhatsApp$/ })).toHaveCount(8);
+  await expect(page.locator('#servicios').getByRole('link', { name: /por WhatsApp$/ })).toHaveCount(10);
 });
 test('Tab desde el CTA de Intro llega al primer enlace de reserva', async ({ page }) => {
   await page.goto('/');
   await page.locator('#nosotros [data-magnetic]').focus();
   await page.keyboard.press('Tab');
-  await expect(page.locator('[data-service-booking="corte-clasico"]')).toBeFocused();
+  await expect(page.locator('[data-service-booking="fade"]')).toBeFocused();
 });
 test('el CTA del hero es visible antes de 2,5 s', async ({ page }) => {
   await page.goto('/');

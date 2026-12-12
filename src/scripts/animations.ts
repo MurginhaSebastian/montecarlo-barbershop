@@ -189,7 +189,7 @@ function servicesScroll() {
   }, { rootMargin: '55% 0px' });
   if (canvas) nearby.observe(section);
 
-  function revealFocusedCard(event: FocusEvent) {
+  const revealFocusedCard = (event: FocusEvent) => {
     const card = (event.target as Element).closest<HTMLElement>('[data-service-card]');
     const trigger = motion.scrollTrigger;
     const travel = distance();
@@ -205,7 +205,7 @@ function servicesScroll() {
     trigger.update();
     trigger.getTween()?.progress(1);
     motion.progress(progress);
-  }
+  };
   viewport.addEventListener('focusin', revealFocusedCard);
 
   return () => {

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createPlaceholders, SLOTS } from '../../scripts/placeholders.mjs';
-import { gallery, hero, intro, master, seo, values } from '../../src/data/barberData';
+import { gallery, hero, intro, master, seo, services, servicesPresentation, values } from '../../src/data/barberData';
 import { photoSrc } from '../../src/lib/images';
 
 const dirs: string[] = [];
@@ -21,6 +21,7 @@ afterEach(async () => {
 
 const dataFiles = () => [
   hero.photo, ...intro.collage, intro.side, ...values.map((v) => v.photo), master.photo, ...gallery.photos,
+  servicesPresentation.poster, ...services.map(service => service.photo),
 ].map((p) => p.file).concat(seo.ogImage);
 
 describe('imágenes', () => {
