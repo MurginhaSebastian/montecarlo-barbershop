@@ -63,6 +63,12 @@ export const metrics: Metric[] = [ // REEMPLAZAR: confirmar las cifras
   { prefix: '>', value: 450, label: 'Clientes al mes' },
 ];
 
+export const servicesPresentation = {
+  eyebrow: 'Carta de servicios',
+  title: 'Servicios.',
+  poster: { file: 'servicios-fondo.jpg', alt: '' },
+};
+
 export const serviceCategoryLabels: Record<ServiceCategory, string> = {
   'Cortes de cabello': 'Corte',
   'Servicios complementarios': 'Complementario',
