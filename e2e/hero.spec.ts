@@ -112,16 +112,17 @@ function renderedPixels(canvas: Locator) {
 
 async function referencePixels(canvas: Locator, frame: string) {
   return canvas.evaluate(async (el, asset) => {
-    const bitmap = await createImageBitmap(await (await fetch(asset)).blob());
+    const image = new Image();
+    image.src = asset;
+    await image.decode();
     const reference = document.createElement('canvas');
     reference.width = (el as HTMLCanvasElement).width;
     reference.height = (el as HTMLCanvasElement).height;
-    const scale = Math.max(reference.width / bitmap.width, reference.height / bitmap.height);
-    const width = bitmap.width * scale;
-    const height = bitmap.height * scale;
+    const scale = Math.max(reference.width / image.naturalWidth, reference.height / image.naturalHeight);
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
     reference.getContext('2d', { alpha: false })!
-      .drawImage(bitmap, (reference.width - width) / 2, (reference.height - height) / 2, width, height);
-    bitmap.close();
+      .drawImage(image, (reference.width - width) / 2, (reference.height - height) / 2, width, height);
     return reference.toDataURL();
   }, frame);
 }
@@ -217,4 +218,60 @@ test('activar movimiento reducido durante la secuencia restaura el título y lib
   await expect.poll(() => copy.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).isIdentity)).toBe(true);
   await expect(page.locator('[data-hero-pin]').locator('..')).not.toHaveClass(/pin-spacer/);
   await expect(page.locator('[data-hero-frames]')).toBeHidden();
+});
+
+test('al recargar o volver arriba se muestra el primer cuadro y el título completo', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('[data-hero-frames]');
+  const copy = page.locator('[data-hero-copy]');
+  await expect(canvas).toHaveAttribute('data-hero-ready', '');
+  const firstFrame = await referencePixels(canvas, '/hero-frames/frame-0001.webp');
+  const checkStart = async () => {
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(canvas).toHaveAttribute('data-hero-ready', '');
+    await expect.poll(async () => (await renderedPixels(canvas)) === firstFrame).toBe(true);
+    await expect(copy).toHaveCSS('opacity', '1');
+    for (const line of await copy.locator('[data-hero-enter]').all()) {
+      await expect(line).toHaveCSS('opacity', '1');
+    }
+  };
+  const scrollIntoSequence = async () => {
+    await page.evaluate(() => window.scrollTo({ top: innerHeight * 2, behavior: 'instant' }));
+    await expect(copy).toHaveCSS('opacity', '0');
+  };
+  await scrollIntoSequence();
+  await page.reload();
+  expect(await page.evaluate(() => history.scrollRestoration)).toBe('manual');
+  await checkStart();
+
+  await page.getByRole('link', { name: 'Volver arriba' }).click();
+  await expect(page).toHaveURL(/#inicio$/);
+  await checkStart();
+  await scrollIntoSequence();
+  await page.reload();
+  await checkStart();
+});
+
+test('durante una descarga lenta el Hero pinta el cuadro clave disponible y luego el exacto', async ({ page }) => {
+  let releaseFrames!: () => void;
+  const heldFrames = new Promise<void>(resolve => { releaseFrames = resolve; });
+  await page.route('**/hero-frames/frame-*.webp', async route => {
+    const index = Number(new URL(route.request().url()).pathname.match(/frame-(\d+)\.webp$/)?.[1]);
+    if ((index - 1) % 4 !== 0 && index !== HERO_FRAME_COUNT) await heldFrames;
+    await route.continue();
+  });
+  const canvas = page.locator('[data-hero-frames]');
+  try {
+    await page.goto('/');
+    await expect(canvas).toHaveAttribute('data-hero-ready', '');
+    const nearest = await referencePixels(canvas, '/hero-frames/frame-0061.webp');
+    await page.evaluate(progress => {
+      window.scrollTo({ top: Math.round(innerHeight * 3.4 * progress), behavior: 'instant' });
+    }, 59 / (HERO_FRAME_COUNT - 1));
+    await expect.poll(async () => (await renderedPixels(canvas)) === nearest).toBe(true);
+  } finally {
+    releaseFrames();
+  }
+  const exact = await referencePixels(canvas, '/hero-frames/frame-0060.webp');
+  await expect.poll(async () => (await renderedPixels(canvas)) === exact).toBe(true);
 });

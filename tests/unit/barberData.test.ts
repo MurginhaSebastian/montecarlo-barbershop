@@ -6,13 +6,13 @@ import { SLOTS } from '../../scripts/placeholders.mjs';
 describe('barberData', () => {
   it('servicios', () => {
     expect(services.map((s) => s.name)).toEqual([
-      'Degradado (Fade)', 'Taper fade', 'Buzz cut', 'Corte militar (Crew cut)', 'French crop',
-      'Mullet', 'Mohicano', 'Corte a tijera', 'Perfilado de barba', 'Perfilado de ceja',
+      'Degradado (Fade)', 'Taper fade', 'Buzz cut', 'French crop',
+      'Mullet', 'Mohicano', 'Perfilado de barba', 'Perfilado de ceja',
     ]);
-    expect(new Set(services.map((s) => s.id)).size).toBe(10);
-    expect(services.map(s => s.index)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']);
-    expect(services.slice(0, 8).every(s => s.category === 'Cortes de cabello')).toBe(true);
-    expect(services.slice(8).every(s => s.category === 'Servicios complementarios')).toBe(true);
+    expect(new Set(services.map((s) => s.id)).size).toBe(8);
+    expect(services.map(s => s.index)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
+    expect(services.slice(0, 6).every(s => s.category === 'Cortes de cabello')).toBe(true);
+    expect(services.slice(6).every(s => s.category === 'Servicios complementarios')).toBe(true);
     expect(services.every((s) => Number.isFinite(s.price) && s.price > 0)).toBe(true);
     expect(services.every(s => s.description.trim().length > 0)).toBe(true);
     for (const { photo } of services) {

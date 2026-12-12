@@ -21,13 +21,29 @@ test('el contador arranca en 0 antes de verse (la animación existe)', async ({ 
   await page.goto('/');
   await expect(page.locator('[data-counter]').last()).toHaveText('0');
 });
-test('al pulsar Servicios la sección empieza justo bajo la cabecera', async ({ page }) => {
+test('el enlace a Servicios aterriza en la primera carta desde arriba y desde el pie', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#nav-principal a[href="#servicios"]').click();
-  await page.waitForTimeout(1800);
-  const headerBottom = await page.locator('header').evaluate(e => e.getBoundingClientRect().bottom);
-  const top = await page.locator('#servicios').evaluate(e => e.getBoundingClientRect().top);
-  expect(Math.abs(top - headerBottom)).toBeLessThanOrEqual(2);
+  const section = page.locator('#servicios');
+  const link = page.locator('#nav-principal a[href="#servicios"]');
+  const trackOffset = () => section.locator('[data-services-track]')
+    .evaluate(el => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m41));
+  const checkStart = async () => {
+    await expect(page).toHaveURL(/#servicios$/);
+    await expect(section).toHaveAttribute('data-services-pinned', '');
+    await expect.poll(async () => Math.abs((await section.boundingBox())!.y)).toBeLessThan(1);
+    await expect.poll(trackOffset).toBeLessThan(1);
+  };
+  await link.click();
+  await checkStart();
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await expect.poll(trackOffset).toBeGreaterThan(100);
+  await link.click();
+  await checkStart();
+
+  await page.evaluate(() => window.scrollBy({ top: innerHeight, behavior: 'instant' }));
+  await expect.poll(trackOffset).toBeGreaterThan(100);
+  await page.reload();
+  await checkStart();
 });
 test('en pantallas táctiles no hay efecto magnético', async ({ browser }) => {
   const ctx = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
@@ -71,7 +87,7 @@ test('un ancla inválida o mal codificada no lanza errores', async ({ page }) =>
 
 test('los enlaces de reserva del catálogo están en el árbol de accesibilidad desde la carga', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#servicios').getByRole('link', { name: /por WhatsApp$/ })).toHaveCount(10);
+  await expect(page.locator('#servicios').getByRole('link', { name: /por WhatsApp$/ })).toHaveCount(8);
 });
 test('Tab desde el CTA de Intro llega al primer enlace de reserva', async ({ page }) => {
   await page.goto('/');

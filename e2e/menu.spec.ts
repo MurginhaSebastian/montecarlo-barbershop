@@ -20,7 +20,12 @@ test('un enlace del menú lo cierra y la página vuelve a desplazarse', async ({
   await page.locator('#menu-movil a[href="#servicios"]').click();
   await expect(page.locator('#menu-movil')).toBeHidden();
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await expect(page).toHaveURL(/#servicios$/);
+  const section = page.locator('#servicios');
+  await expect.poll(async () => Math.abs((await section.boundingBox())!.y)).toBeLessThan(1);
+  await expect.poll(() => section.locator('[data-services-track]').evaluate(el =>
+    Math.abs(new DOMMatrix(getComputedStyle(el).transform).m41),
+  )).toBeLessThan(1);
 });
 test('el menú abierto se desplaza en pantalla baja', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });

@@ -55,11 +55,9 @@ Si una foto tiene otro nombre u otra extensión, la web avisa con el error `Falt
 | `servicio-fade.jpg` | Degradado (Fade) | 3:4 | 900×1200 |
 | `servicio-taper-fade.jpg` | Taper fade | 3:4 | 900×1200 |
 | `servicio-buzz-cut.jpg` | Buzz cut | 3:4 | 900×1200 |
-| `servicio-crew-cut.jpg` | Corte militar (Crew cut) | 3:4 | 900×1200 |
 | `servicio-french-crop.jpg` | French crop | 3:4 | 900×1200 |
 | `servicio-mullet.jpg` | Mullet | 3:4 | 900×1200 |
 | `servicio-mohicano.jpg` | Mohicano | 3:4 | 900×1200 |
-| `servicio-tijera.jpg` | Corte a tijera | 3:4 | 900×1200 |
 | `servicio-barba.jpg` | Perfilado de barba | 3:4 | 900×1200 |
 | `servicio-ceja.jpg` | Perfilado de ceja | 3:4 | 900×1200 |
 | `valor-1.jpg` | Banner de valores | 5:3 | 1500×900 |

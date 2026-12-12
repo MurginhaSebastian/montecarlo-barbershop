@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { services, business } from '../src/data/barberData';
 import { buildWhatsAppUrl, bookingMessage } from '../src/lib/whatsapp';
-test('los diez servicios muestran foto, nombre y reserva', async ({ page }) => {
+test('los ocho servicios muestran foto, nombre y reserva', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('#servicios [data-service-card]');
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(8);
   for (const s of services) {
     const card = cards.filter({ has: page.locator(`[data-service-booking="${s.id}"]`) });
     const link = card.getByRole('link', { name: `Reservar ${s.name} por WhatsApp` });
