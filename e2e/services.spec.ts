@@ -1,9 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { services, business } from '../src/data/barberData';
 import { buildWhatsAppUrl, bookingMessage } from '../src/lib/whatsapp';
-import { formatPrice } from '../src/lib/format';
-
-test('las diez cartas muestran sus datos y reservan el servicio exacto', async ({ page }) => {
+test('los diez servicios muestran foto, nombre y reserva', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('#servicios [data-service-card]');
   await expect(cards).toHaveCount(10);
@@ -14,10 +12,12 @@ test('las diez cartas muestran sus datos y reservan el servicio exacto', async (
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(card.getByRole('heading')).toHaveText(s.name);
-    await expect(card).toContainText(s.description);
-    await expect(card).toContainText(formatPrice(s.price));
+    await expect(card).toHaveText(`${s.name} Reservar`, { useInnerText: true, ignoreCase: true });
+    await expect(card).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(card).toHaveCSS('border-top-width', '0px');
     await expect(card.locator('img')).toHaveAttribute('alt', s.photo.alt);
   }
+  await expect(page.locator('#servicios [data-services-position], #servicios [data-services-category]')).toHaveCount(0);
 });
 
 for (const { width, height, folder } of [
@@ -37,16 +37,20 @@ for (const { width, height, folder } of [
     await expect(section).toHaveAttribute('data-services-pinned', '');
     expect(requests).toHaveLength(0);
 
-    const { start, distance } = await section.evaluate(el => {
+    const { start, distance, travel } = await section.evaluate(el => {
       const viewport = el.querySelector('[data-services-viewport]')!;
       const track = el.querySelector('[data-services-track]')!;
       const travel = track.scrollWidth - viewport.clientWidth;
-      return { start: Math.ceil(el.getBoundingClientRect().top + scrollY), distance: Math.max(travel * 1.35, innerHeight * 3.5) };
+      return { start: Math.ceil(el.getBoundingClientRect().top + scrollY), distance: Math.max(travel * 1.35, innerHeight * 3.5), travel };
     });
     const seek = (position: number) => page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), Math.ceil(start + position * distance));
     await seek(0);
     const canvas = section.locator('[data-services-frames]');
     await expect(canvas).toHaveAttribute('data-services-ready', '');
+    const photo = section.locator('[data-service-card] img').first();
+    const box = (await photo.boundingBox())!;
+    expect(box.width).toBeCloseTo(width < 768 ? 240 : 300, 1);
+    expect(box.width / box.height).toBeCloseTo(3 / 4);
     expect(requests[0]).toBe(`/${folder}/frame-0001.webp`);
     expect(requests.every(path => path.startsWith(`/${folder}/`))).toBe(true);
     const pixels = () => canvas.evaluate(el => {
@@ -56,15 +60,15 @@ for (const { width, height, folder } of [
       sample.getContext('2d')!.drawImage(el as HTMLCanvasElement, 0, 0, sample.width, sample.height);
       return sample.toDataURL();
     });
+    const trackOffset = () => section.locator('[data-services-track]').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41);
     const initial = await pixels();
     await seek(0.9);
-    await expect(section.locator('[data-services-position]')).toHaveText('09');
-    await expect(section.locator('[data-services-category]')).toHaveText('Servicios complementarios');
+    await expect.poll(async () => Math.abs(await trackOffset() + travel * 0.9)).toBeLessThan(5);
     await expect.poll(async () => (await section.boundingBox())!.y).toBeCloseTo(0, 0);
     await expect.poll(pixels).not.toBe(initial);
 
     await seek(1);
-    await expect(section.locator('[data-services-position]')).toHaveText('10');
+    await expect.poll(async () => Math.abs(await trackOffset() + travel)).toBeLessThan(2);
     await expect.poll(() => requests.includes(`/${folder}/frame-0110.webp`)).toBe(true);
     const last = section.locator('[data-service-card]').last();
     await expect.poll(async () => {
@@ -81,7 +85,6 @@ test('el foco de una reserva fuera de cuadro trae la carta a la vista', async ({
   await last.focus();
   await expect(last).toBeFocused();
   await expect(last).toBeInViewport();
-  await expect(section.locator('[data-services-position]')).toHaveText('10');
 });
 
 for (const fallback of ['movimiento reducido', 'sin JavaScript']) {
