@@ -69,7 +69,7 @@ for (const { width, height, folder } of [
 
     await seek(1);
     await expect.poll(async () => Math.abs(await trackOffset() + travel)).toBeLessThan(2);
-    await expect.poll(() => requests.includes(`/${folder}/frame-0110.webp`)).toBe(true);
+    await expect.poll(() => requests.includes(`/${folder}/frame-0237.webp`)).toBe(true);
     const last = section.locator('[data-service-card]').last();
     await expect.poll(async () => {
       const bounds = (await last.boundingBox())!;

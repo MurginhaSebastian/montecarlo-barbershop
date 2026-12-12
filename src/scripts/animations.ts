@@ -6,6 +6,8 @@ import { mountFrameSequence } from './frame-sequence';
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
+const SERVICES_FRAME_COUNT = 237;
+
 const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(sel));
 
@@ -153,8 +155,8 @@ function servicesScroll() {
     if (!canvas || !entries.some(entry => entry.isIntersecting)) return;
     nearby.disconnect();
     sequence = mountFrameSequence(canvas, desktop, {
-      desktop: { folder: 'services-frames', count: 110 },
-      mobile: { folder: 'services-frames-mobile', count: 110 },
+      desktop: { folder: 'services-frames', count: SERVICES_FRAME_COUNT },
+      mobile: { folder: 'services-frames-mobile', count: SERVICES_FRAME_COUNT },
       readyAttribute: 'data-services-ready',
     }, () => { sequence = undefined; });
     sequence?.show(position);
