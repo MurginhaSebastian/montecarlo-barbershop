@@ -12,6 +12,9 @@ export const SLOTS = [
   { file: 'intro-2.jpg', width: 900, height: 900, tone: 'dark', use: 'Collage: abajo' },
   { file: 'intro-3.jpg', width: 900, height: 675, tone: 'dark', use: 'Collage: derecha' },
   { file: 'intro-lateral.jpg', width: 1200, height: 1000, tone: 'dark', use: 'Foto de apoyo' },
+  { file: 'servicios-fondo.jpg', width: 1280, height: 720, tone: 'dark', use: 'Fondo estático de Servicios' },
+  ...['fade', 'taper-fade', 'buzz-cut', 'crew-cut', 'french-crop', 'mullet', 'mohicano', 'tijera', 'barba', 'ceja']
+    .map(slug => ({ file: `servicio-${slug}.jpg`, width: 900, height: 1200, tone: 'dark', use: 'Carta de servicio' })),
   ...range(3, (i) => ({ file: `valor-${i}.jpg`, width: 1500, height: 900, tone: 'dark', use: 'Banner de valores' })),
   { file: 'maestro.png', width: 1200, height: 1500, tone: 'light', use: 'Retrato del maestro' },
   ...range(6, (i) => ({ file: `galeria-${i}.jpg`, width: 1000, height: 1000, tone: 'dark', use: 'Galería' })),
