@@ -35,7 +35,7 @@ function heroEntrance() {
     scale: 1, duration: 1.8, ease: 'power2.out', clearProps: 'transform',
   });
   return gsap.fromTo('#inicio [data-hero-enter]', { y: 24, opacity: 0 }, {
-    y: 0, opacity: 1, duration: 1.4, stagger: 0.18, ease: 'power3.out', clearProps: 'transform,opacity',
+    id: 'hero-entrance', y: 0, opacity: 1, duration: 1.4, stagger: 0.18, ease: 'power3.out', clearProps: 'transform,opacity',
   });
 }
 
@@ -69,6 +69,7 @@ function heroSequence(entrance: gsap.core.Tween) {
   timeline = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
+      id: 'hero-pin',
       trigger: hero,
       start: 'top top',
       end: () => desktop.matches ? '+=340%' : '+=240%',
@@ -136,6 +137,7 @@ function servicesScroll() {
       sequence?.show(position);
     },
     scrollTrigger: {
+      id: 'services-pin',
       trigger: section,
       start: 'top top',
       end: () => `+=${Math.max(distance() * 1.35, window.innerHeight * 3.5)}`,

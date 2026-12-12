@@ -1,4 +1,4 @@
-export function initMenu(onToggle?: (open: boolean) => void): void {
+export function initMenu(onToggle?: (open: boolean) => void) {
   const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
   const menu = document.querySelector<HTMLElement>('#menu-movil');
   if (!toggle || !menu) return;
@@ -22,4 +22,5 @@ export function initMenu(onToggle?: (open: boolean) => void): void {
   menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) set(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) set(false, true); });
   matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches && isOpen()) set(false); });
+  return () => { if (isOpen()) set(false); };
 }
